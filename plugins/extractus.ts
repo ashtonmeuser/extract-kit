@@ -4,7 +4,7 @@ import { sanitizeHtml } from "./sanitize-html.js";
 export const extractus: Plugin = {
   name: "extractus",
   async execute(scraper) {
-    const raw = await scraper.scrape("raw-html");
+    const raw = await scraper.scrape("rawHtml");
     const { extractFromHtml } = await import("@extractus/article-extractor");
     const results: Extraction[] = [];
     for (const item of raw) {

@@ -1,6 +1,6 @@
-import type { Extraction } from "./Extraction.js";
+import type { Extraction } from "./extraction.js";
 
-export type * from "./Extraction.js";
+export type * from "./extraction.js";
 
 export interface Scraper {
   readonly document: Document;

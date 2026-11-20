@@ -41,7 +41,7 @@ test("reports missing methods, duplicate names, cycles and actual plugin failure
 
 test("concurrent requests are independent and later calls see document edits", async () => {
     const both = { name: "both", async execute(scraper) {
-        const results = await Promise.all([scraper.scrape("raw-html"), scraper.scrape("raw-html")]);
+        const results = await Promise.all([scraper.scrape("rawHtml"), scraper.scrape("rawHtml")]);
         return results.flat();
     } };
     const scraper = create([both, rawHtml], "before");
@@ -58,7 +58,7 @@ test("JSON-LD returns each valid script as a parsed root, including arrays and u
     const html = [JSON.stringify(org), "{broken", JSON.stringify(list)].map(text =>
         `<script type="application/ld+json">${text}</script>`).join("");
     const scraper = create([jsonLd], html);
-    assert.deepEqual((await scraper.scrape("json-ld")).map(r => r.content), [org, list]);
+    assert.deepEqual((await scraper.scrape("jsonLd")).map(r => r.content), [org, list]);
 });
 
 test("generic Microdata retains arbitrary properties, independent scopes, nested items and itemrefs", async () => {
@@ -77,8 +77,8 @@ test("generic Microdata retains arbitrary properties, independent scopes, nested
 
 test("raw and sanitized HTML are independently selectable", async () => {
     const scraper = create([rawHtml, sanitizedHtml], "<script>hidden()</script><p>Visible.</p>");
-    assert.match((await scraper.scrape("raw-html"))[0].content, /hidden\(\)/);
-    assert.deepEqual(await scraper.scrape("sanitized-html"), [{ kind: "html", content: "<p>Visible.</p>" }]);
+    assert.match((await scraper.scrape("rawHtml"))[0].content, /hidden\(\)/);
+    assert.deepEqual(await scraper.scrape("sanitizedHtml"), [{ kind: "html", content: "<p>Visible.</p>" }]);
 });
 
 test("plugin entry points share the aggregate exports and expose only plugins, except the sanitizer", async () => {
@@ -94,6 +94,7 @@ test("plugin entry points share the aggregate exports and expose only plugins, e
                 continue;
             }
             assert.equal(typeof value.execute, "function");
+            assert.equal(value.name, key);
             assert.equal(value, builtins[key]);
             seen.add(key);
         }
@@ -120,13 +121,13 @@ test("JSON-LD reads scripts without serializing the page", async () => {
     Object.defineProperty(scraper.document.documentElement, "outerHTML", {
         get() { throw new Error("unexpected serialization"); },
     });
-    assert.deepEqual(await scraper.scrape("json-ld"), [{ kind: "json", content: value }]);
+    assert.deepEqual(await scraper.scrape("jsonLd"), [{ kind: "json", content: value }]);
 });
 
 test("plugins return an empty array when the page has no matching content", async () => {
     const { openGraph } = await import("meta-scraper/plugins/open-graph");
     const scraper = create([jsonLd, microdata, rawHtml, sanitizedHtml, openGraph]);
-    for (const method of ["json-ld", "microdata", "openGraph", "sanitized-html"]) {
+    for (const method of ["jsonLd", "microdata", "openGraph", "sanitizedHtml"]) {
         assert.deepEqual(await scraper.scrape(method), []);
     }
     const blank = create([openGraph], '<meta property="og:description" content="   ">');

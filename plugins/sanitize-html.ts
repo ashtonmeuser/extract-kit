@@ -23,9 +23,9 @@ export function sanitizeHtml(
 }
 
 export const sanitizedHtml: Plugin = {
-  name: "sanitized-html",
+  name: "sanitizedHtml",
   async execute(scraper) {
-    const raw = await scraper.scrape("raw-html");
+    const raw = await scraper.scrape("rawHtml");
     return raw.flatMap((item) => {
       const content = item.kind === "html" && sanitizeHtml(item.content);
       return content ? [{ kind: "html", content }] : [];

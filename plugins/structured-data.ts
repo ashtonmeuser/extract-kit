@@ -18,7 +18,7 @@ function jsonRoots(document: Document): unknown[] {
 }
 
 export const jsonLd: Plugin = {
-  name: "json-ld",
+  name: "jsonLd",
   execute({ document }) {
     return jsonRoots(document).map((content) => ({ kind: "json", content }));
   },
