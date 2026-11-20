@@ -1,0 +1,28 @@
+import type { Extraction, Plugin } from "../index.js";
+
+export const openGraph: Plugin = {
+  name: "openGraph",
+  execute({ document }) {
+    function property(name: string) {
+      const meta = document.querySelector(
+        `meta[property="og:${name}"], meta[name="og:${name}"]`,
+      );
+      return (
+        meta?.getAttribute("content")?.replaceAll("\u00a0", " ").trim() ||
+        undefined
+      );
+    }
+
+    const description = property("description");
+    if (!description) return [];
+    const results: Extraction[] = [{ kind: "text", content: description }];
+    const title = property("title"),
+      siteName = property("site_name"),
+      type = property("type");
+    if (title || siteName || type)
+      results.push({ kind: "json", content: { title, siteName, type } });
+    const image = property("image");
+    if (image) results.push({ kind: "image-url", content: image });
+    return results;
+  },
+};
