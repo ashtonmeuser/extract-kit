@@ -37,6 +37,15 @@ test("generic Microdata retains arbitrary properties, independent scopes, nested
     assert.deepEqual(other.content.tag, ["A", "B"]);
 });
 
+test("Microdata preserves a malformed URL attribute when resolution fails", async () => {
+    const malformedUrl = "https://[invalid";
+    const scraper = create([microdata], `
+        <div itemscope><a itemprop="url" href="${malformedUrl}">Visit</a></div>`);
+
+    const [result] = await scraper.scrape("microdata");
+    assert.equal(result.content.url, malformedUrl);
+});
+
 test("Microformats returns structured entries with nested authors and resolved links", async () => {
     const scraper = create([microformats], `
         <article class="h-entry">

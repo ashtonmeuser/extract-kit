@@ -8,3 +8,4 @@ export { defuddle } from "./defuddle.js";
 export { markdown } from "./markdown.js";
 export { microformats } from "./microformats.js";
 export { semanticHtml } from "./semantic-html.js";
+export { pipeline, type PipelineStep } from "./pipeline.js";

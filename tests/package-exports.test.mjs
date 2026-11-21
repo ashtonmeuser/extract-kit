@@ -14,6 +14,7 @@ test("central and direct imports expose the same plugin objects", async () => {
         microformats: ["microformats"],
         "semantic-html": ["semanticHtml"],
         defuddle: ["defuddle"],
+        pipeline: ["pipeline"],
     };
     for (const [path, names] of Object.entries(modules)) {
         const exports = await import(`page-extract/plugins/${path}`);

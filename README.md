@@ -35,6 +35,7 @@ Plugin | Extracts | Required Plugins | Source
 `extractus` | Article content | | [`@extractus/article-extractor`](https://www.npmjs.com/package/@extractus/article-extractor)
 `readability` | Article content | | [`@mozilla/readability`](https://www.npmjs.com/package/@mozilla/readability)
 `defuddle` | Article content | | [`defuddle`](https://www.npmjs.com/package/defuddle)
+`pipeline` | Results from a plan of other plugins | Plugins named in the plan |
 
 ### Configuring Plugins
 
@@ -59,6 +60,32 @@ const scraper = new MetaScraper({
 
 const pageMarkdown = await scraper.scrape("markdown");
 const articleMarkdown = await scraper.scrape("defuddleMarkdown");
+```
+
+### Using the Pipeline Plugin
+
+The `pipeline` plugin allows composing a plan of other plugins.
+
+Set a plan with `pipeline.configure({ plan })`. The configured plugin uses the name `pipeline` unless you provide a custom `name`. Running it without a plan throws a configuration error. Nest `pipeline.first()` and `pipeline.all()` groups in any order. Each group runs its steps from left to right.
+
+- `all()` runs every step and combines their results in order. Empty steps contribute nothing.
+- `first()` stops at the first nonempty step and returns all its results. It returns `[]` if every step is empty.
+
+Plugin errors propagate to the caller.
+
+```ts
+import { MetaScraper } from "page-extract";
+import { openGraph, pipeline, readability, semanticHtml } from "page-extract/plugins";
+
+const myCustomPipeline = pipeline.configure({
+  name: "myCustomPipeline",
+  plan: pipeline.all(pipeline.first("semanticHtml", "readability"), "openGraph"),
+});
+const scraper = new MetaScraper({
+  document,
+  plugins: [semanticHtml, openGraph, readability, myCustomPipeline],
+});
+const results = await scraper.scrape("myCustomPipeline");
 ```
 
 ## Write a Plugin
