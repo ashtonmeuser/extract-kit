@@ -2,7 +2,7 @@
 
 A browser scraper for extracting structured data, metadata, and article content from a DOM document. Register the plugins you need and call them by name. Each call returns an array of typed results, or `[]` when the plugin finds nothing.
 
-## Basic use
+## Basic Use
 
 ```ts
 import { MetaScraper } from "page-extract";
@@ -15,7 +15,7 @@ for (const result of await scraper.scrape("jsonLd")) {
 }
 ```
 
-## Included plugins
+## Included Plugins
 
 All built-in plugins are available from `page-extract/plugins`.
 
@@ -33,27 +33,32 @@ Plugin | Extracts | Required Plugins | Source
 `postlight` | Article content | | [`@postlight/parser`](https://www.npmjs.com/package/@postlight/parser)
 `defuddle` | Article content | | [`defuddle`](https://www.npmjs.com/package/defuddle)
 
-Defuddle removes low-scoring nodes by default. Use `defuddle.configure({ keepLowScoring: true })` to keep them.
+### Configuring Plugins
 
-Markdown uses `semanticHtml` by default. Use `markdown.configure({ source })` to select another HTML plugin. Both plugins accept an optional `name` so you can register multiple configurations together.
+Call `configure(options)` before registering a plugin. A configured plugin uses the default name unless you pass a custom `name`. Use distinct names to register multiple configurations, then pass the registered name to `scrape()`.
+
+- `defuddle` removes low-scoring nodes by default. Set `keepLowScoring: true` to keep them.
+- `markdown` uses `semanticHtml` by default. Set `source` to the name of another registered plugin that returns HTML.
 
 ```ts
 import { MetaScraper } from "page-extract";
-import { markdown, readability, semanticHtml } from "page-extract/plugins";
+import { defuddle, markdown, semanticHtml } from "page-extract/plugins";
 
 const scraper = new MetaScraper({
   document,
   plugins: [
     semanticHtml,
-    readability,
     markdown,
-    markdown.configure({ name: "articleMarkdown", source: "readability" }),
+    defuddle.configure({ keepLowScoring: true }),
+    markdown.configure({ name: "defuddleMarkdown", source: "defuddle" }),
   ],
 });
-const results = await scraper.scrape("articleMarkdown");
+
+const pageMarkdown = await scraper.scrape("markdown");
+const articleMarkdown = await scraper.scrape("defuddleMarkdown");
 ```
 
-## Write a plugin
+## Write a Plugin
 
 Give the plugin a unique name and an `execute(scraper)` function that returns an array of results. The function can be async and can call other registered plugins with `scraper.scrape(name)`.
 
@@ -70,3 +75,5 @@ const pageTitle: Plugin = {
 ```
 
 Add `pageTitle` to the scraper's plugin list, then call `await scraper.scrape("pageTitle")`.
+
+To accept configuration, use `ConfigurablePlugin<Options>` from `page-extract` and include an optional `name` in your options type. Return a new `Plugin` from `configure(options)` with the selected name. Its `execute` method can close over the options.
