@@ -14,10 +14,11 @@ export const extractus: Plugin = {
     const body = sanitizeHtml(article?.content);
     if (!article || !body) return [];
 
-    const results: Extraction[] = [{ kind: "html", content: body }];
     const { title, author, description, image } = article;
-    if (title || author || description)
-      results.push({ kind: "json", content: { title, author, description } });
+    const results: Extraction[] = [
+      { kind: "html", content: body },
+      { kind: "json", content: { title, author, description } },
+    ];
     if (image) results.push({ kind: "image-url", content: image });
     return results;
   },
