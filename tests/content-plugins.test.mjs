@@ -74,10 +74,10 @@ test("Markdown converts semantic HTML or a configured source", async t => {
         semanticHtml, markdown, source,
         markdown.configure({ name: "tourMarkdown", source: "customHtml" }),
     ], html);
-    assert.deepEqual(await scraper.scrape("markdown"), [{ kind: "text", content: "# Observatory\n\n-   [Visit](/visit)" }]);
+    assert.deepEqual(await scraper.scrape("markdown"), [{ kind: "markdown", content: "# Observatory\n\n-   [Visit](/visit)" }]);
     assert.deepEqual(await scraper.scrape("tourMarkdown"), [
-        { kind: "text", content: "**Tour**" },
-        { kind: "text", content: "Open at noon" },
+        { kind: "markdown", content: "**Tour**" },
+        { kind: "markdown", content: "Open at noon" },
     ]);
     assert.deepEqual(await create([markdown, semanticHtml], "<p>No landmark</p>").scrape("markdown"), []);
 });

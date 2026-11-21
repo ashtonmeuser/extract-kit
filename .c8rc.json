@@ -1,0 +1,9 @@
+{
+    "all": true,
+    "extension": [".ts"],
+    "exclude-after-remap": true,
+    "include": ["index.ts", "utils.ts", "plugins/**/*.ts"],
+    "exclude": ["plugins/index.ts"],
+    "reporter": ["text", "html", "lcovonly"],
+    "reports-dir": "coverage"
+}

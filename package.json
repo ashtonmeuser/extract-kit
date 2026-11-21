@@ -18,6 +18,7 @@
         "@types/node": "^25.9.9",
         "@types/sanitize-html": "^2.16.2",
         "@types/turndown": "^5.0.6",
+        "c8": "^12.0.0",
         "esbuild": "^0.25.12",
         "linkedom": "0.18.12",
         "prettier": "^3.10.1",
@@ -28,8 +29,11 @@
         "format": "prettier --write \"**/*.ts\"",
         "pretest": "pnpm build",
         "test": "node --test tests/*.test.mjs",
-        "build:package": "esbuild index.ts plugins/*.ts --bundle --platform=browser --external:jsdom --format=esm --splitting --outdir=dist && tsc --declaration --emitDeclarationOnly --outDir dist",
-        "prepack": "pnpm build"
+        "test:coverage": "pnpm build:js --sourcemap && c8 node --test tests/*.test.mjs",
+        "build:js": "esbuild index.ts plugins/*.ts --bundle --platform=browser --external:jsdom --format=esm --splitting --outdir=dist",
+        "build:package": "pnpm build:js && tsc --declaration --emitDeclarationOnly --outDir dist",
+        "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+        "prepack": "pnpm clean && pnpm build"
     },
     "license": "MIT",
     "exports": {
