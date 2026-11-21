@@ -1,11 +1,13 @@
 import type { Extraction, Plugin } from "../index.js";
-import { sanitizeHtml } from "./sanitize-html.js";
 
 export const extractus: Plugin = {
   name: "extractus",
   async execute(scraper) {
     const raw = await scraper.scrape("rawHtml");
-    const { extractFromHtml } = await import("@extractus/article-extractor");
+    const [{ extractFromHtml }, { sanitizeHtml }] = await Promise.all([
+      import("@extractus/article-extractor"),
+      import("../utils.js"),
+    ]);
     const results: Extraction[] = [];
     for (const item of raw) {
       if (item.kind !== "html") continue;

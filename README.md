@@ -17,16 +17,18 @@ for (const result of await scraper.scrape("jsonLd")) {
 
 ## Included plugins
 
-| Plugin | Extracts | Required plugins |
-| --- | --- | --- |
-| `jsonLd` | JSON-LD | — |
-| `microdata` | Microdata | — |
-| `openGraph` | Open Graph metadata | — |
-| `rawHtml` | Full page HTML | — |
-| `sanitizedHtml` | Sanitized page HTML | `rawHtml` |
-| `extractus` | Article content | `rawHtml` |
-| `readability`, `postlight`, `defuddle` | Article content | — |
-| `defuddleKeepLowScoring` | Article content including low-scoring blocks | — |
+All built-in plugins are available from `meta-scraper/plugins`. HTML and article plugins load their parser and sanitizer dependencies when you run them. The table also lists direct import paths.
+
+| Plugin | Import path | Extracts | Required plugins |
+| --- | --- | --- | --- |
+| `jsonLd`, `microdata` | `meta-scraper/plugins/structured-data` | JSON-LD and Microdata | — |
+| `openGraph` | `meta-scraper/plugins/open-graph` | Open Graph metadata | — |
+| `rawHtml` | `meta-scraper/plugins/raw-html` | Full page HTML | — |
+| `sanitizedHtml` | `meta-scraper/plugins/sanitize-html` | Sanitized page HTML | `rawHtml` |
+| `extractus` | `meta-scraper/plugins/extractus` | Article content | `rawHtml` |
+| `readability` | `meta-scraper/plugins/readability` | Article content | — |
+| `postlight` | `meta-scraper/plugins/postlight` | Article content | — |
+| `defuddle`, `defuddleKeepLowScoring` | `meta-scraper/plugins/defuddle` | Article content | — |
 
 Register `rawHtml` alongside `sanitizedHtml` or `extractus`. Both call `rawHtml` internally.
 

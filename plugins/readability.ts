@@ -1,10 +1,17 @@
-import { Readability } from "@mozilla/readability";
 import type { Extraction, Plugin } from "../index.js";
-import { sanitizeHtml } from "./sanitize-html.js";
 
 export const readability: Plugin = {
   name: "readability",
-  execute({ document }) {
+  async execute({ document }) {
+    const [
+      {
+        default: { Readability },
+      },
+      { sanitizeHtml },
+    ] = await Promise.all([
+      import("@mozilla/readability"),
+      import("../utils.js"),
+    ]);
     const article = new Readability(
       document.cloneNode(true) as Document,
     ).parse();

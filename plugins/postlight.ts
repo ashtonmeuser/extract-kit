@@ -1,12 +1,13 @@
 import type { Extraction, Plugin } from "../index.js";
-import { sanitizeHtml } from "./sanitize-html.js";
 
 export const postlight: Plugin = {
   name: "postlight",
   async execute({ document, url }) {
     // The browser entry accepts an already-loaded page.
-    const { default: Parser } =
-      await import("@postlight/parser/dist/mercury.esm.js");
+    const [{ default: Parser }, { sanitizeHtml }] = await Promise.all([
+      import("@postlight/parser/dist/mercury.esm.js"),
+      import("../utils.js"),
+    ]);
     const article = await Parser.parse(url, {
       html: document.documentElement.outerHTML,
       fetchAllPages: false,
