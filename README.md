@@ -15,6 +15,10 @@ for (const result of await scraper.scrape("jsonLd")) {
 }
 ```
 
+An array of results is returned from `scrape()`. Each result has a `kind` and `content`. A plugin can return several results of different kinds, such as article HTML and an image URL. In the example above, each `jsonLd` result has `kind: "json"` and its `content` is an already-parsed JSON value.
+
+See [extraction.ts](extraction.ts) for possible result types.
+
 ## Included Plugins
 
 All built-in plugins are available from `page-extract/plugins`.
