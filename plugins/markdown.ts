@@ -1,9 +1,9 @@
-import type { ConfigurablePlugin, Scraper, TextExtraction } from "../index.js";
+import type { ConfigurablePlugin, MarkdownExtraction, Scraper } from "../index.js";
 
 async function toMarkdown(
   scraper: Scraper,
   method: string,
-): Promise<TextExtraction[]> {
+): Promise<MarkdownExtraction[]> {
   const sources = (await scraper.scrape(method)).filter(
     (result) => result.kind === "html",
   );
@@ -19,7 +19,7 @@ async function toMarkdown(
 
   return sources.flatMap(({ content: html }) => {
     const content = converter.turndown(html).trim();
-    return content ? [{ kind: "text", content }] : [];
+    return content ? [{ kind: "markdown", content }] : [];
   });
 }
 
