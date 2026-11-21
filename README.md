@@ -1,12 +1,12 @@
-# meta-scraper
+# page-extract
 
 A browser scraper for extracting structured data, metadata, and article content from a DOM document. Register the plugins you need and call them by name. Each call returns an array of typed results, or `[]` when the plugin finds nothing.
 
 ## Basic use
 
 ```ts
-import { MetaScraper } from "meta-scraper";
-import { jsonLd, microdata } from "meta-scraper/plugins";
+import { MetaScraper } from "page-extract";
+import { jsonLd, microdata } from "page-extract/plugins";
 
 const scraper = new MetaScraper({ document, plugins: [jsonLd, microdata] });
 
@@ -17,27 +17,48 @@ for (const result of await scraper.scrape("jsonLd")) {
 
 ## Included plugins
 
-All built-in plugins are available from `meta-scraper/plugins`. HTML and article plugins load their parser and sanitizer dependencies when you run them. The table also lists direct import paths.
+All built-in plugins are available from `page-extract/plugins`.
 
-| Plugin | Import path | Extracts | Required plugins |
-| --- | --- | --- | --- |
-| `jsonLd`, `microdata` | `meta-scraper/plugins/structured-data` | JSON-LD and Microdata | — |
-| `openGraph` | `meta-scraper/plugins/open-graph` | Open Graph metadata | — |
-| `rawHtml` | `meta-scraper/plugins/raw-html` | Full page HTML | — |
-| `sanitizedHtml` | `meta-scraper/plugins/sanitize-html` | Sanitized page HTML | `rawHtml` |
-| `extractus` | `meta-scraper/plugins/extractus` | Article content | `rawHtml` |
-| `readability` | `meta-scraper/plugins/readability` | Article content | — |
-| `postlight` | `meta-scraper/plugins/postlight` | Article content | — |
-| `defuddle`, `defuddleKeepLowScoring` | `meta-scraper/plugins/defuddle` | Article content | — |
+Plugin | Extracts | Required Plugins | Source
+--- | --- | --- | ---
+`jsonLd`, `microdata` | JSON-LD and Microdata | |
+`openGraph` | Open Graph metadata | |
+`microformats` | Microformats entries and link relations | | [`microformats-parser`](https://www.npmjs.com/package/microformats-parser)
+`rawHtml` | Full page HTML | |
+`sanitizedHtml` | Sanitized page HTML | | [`sanitize-html`](https://www.npmjs.com/package/sanitize-html)
+`semanticHtml` | A single article or main region | |
+`markdown` | Markdown from an HTML plugin | `semanticHtml` by default | [`turndown`](https://www.npmjs.com/package/turndown)
+`extractus` | Article content | | [`@extractus/article-extractor`](https://www.npmjs.com/package/@extractus/article-extractor)
+`readability` | Article content | | [`@mozilla/readability`](https://www.npmjs.com/package/@mozilla/readability)
+`postlight` | Article content | | [`@postlight/parser`](https://www.npmjs.com/package/@postlight/parser)
+`defuddle` | Article content | | [`defuddle`](https://www.npmjs.com/package/defuddle)
 
-Register `rawHtml` alongside `sanitizedHtml` or `extractus`. Both call `rawHtml` internally.
+Defuddle removes low-scoring nodes by default. Use `defuddle.configure({ keepLowScoring: true })` to keep them.
+
+Markdown uses `semanticHtml` by default. Use `markdown.configure({ source })` to select another HTML plugin. Both plugins accept an optional `name` so you can register multiple configurations together.
+
+```ts
+import { MetaScraper } from "page-extract";
+import { markdown, readability, semanticHtml } from "page-extract/plugins";
+
+const scraper = new MetaScraper({
+  document,
+  plugins: [
+    semanticHtml,
+    readability,
+    markdown,
+    markdown.configure({ name: "articleMarkdown", source: "readability" }),
+  ],
+});
+const results = await scraper.scrape("articleMarkdown");
+```
 
 ## Write a plugin
 
 Give the plugin a unique name and an `execute(scraper)` function that returns an array of results. The function can be async and can call other registered plugins with `scraper.scrape(name)`.
 
 ```ts
-import type { Plugin } from "meta-scraper";
+import type { Plugin } from "page-extract";
 
 const pageTitle: Plugin = {
   name: "pageTitle",

@@ -1,4 +1,4 @@
-import type { Extraction, Plugin, Scraper } from "../index.js";
+import type { ConfigurablePlugin, Extraction, Scraper } from "../index.js";
 
 async function executeDefuddle(
   { document, url }: Scraper,
@@ -21,12 +21,16 @@ async function executeDefuddle(
   return results;
 }
 
-export const defuddle: Plugin = {
+export const defuddle: ConfigurablePlugin<{
+  name?: string;
+  keepLowScoring?: boolean;
+}> = {
   name: "defuddle",
   execute: (scraper) => executeDefuddle(scraper, true),
-};
-
-export const defuddleKeepLowScoring: Plugin = {
-  name: "defuddleKeepLowScoring",
-  execute: (scraper) => executeDefuddle(scraper, false),
+  configure({ name = "defuddle", keepLowScoring = false }) {
+    return {
+      name,
+      execute: (scraper) => executeDefuddle(scraper, !keepLowScoring),
+    };
+  },
 };

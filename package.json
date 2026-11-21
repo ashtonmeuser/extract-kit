@@ -1,5 +1,5 @@
 {
-    "name": "meta-scraper",
+    "name": "page-extract",
     "type": "module",
     "author": "Ashton Meuser",
     "version": "1.0.0",
@@ -10,11 +10,14 @@
         "@postlight/parser": "^2.2.3",
         "cheerio": "^1.2.0",
         "defuddle": "^0.19.13",
-        "sanitize-html": "^2.18.2"
+        "microformats-parser": "^2.0.6",
+        "sanitize-html": "^2.18.2",
+        "turndown": "^7.2.5"
     },
     "devDependencies": {
         "@types/node": "^25.9.9",
         "@types/sanitize-html": "^2.16.2",
+        "@types/turndown": "^5.0.6",
         "esbuild": "^0.25.12",
         "linkedom": "0.18.12",
         "prettier": "^3.10.1",

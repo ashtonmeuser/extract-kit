@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DOMParser } from "linkedom";
-import { MetaScraper } from "meta-scraper";
-import { defuddle, defuddleKeepLowScoring, extractus, rawHtml, readability } from "meta-scraper/plugins";
+import { MetaScraper } from "page-extract";
+import { defuddle, extractus, readability } from "page-extract/plugins";
 
 test("article plugins return sanitized HTML and preserve the title as metadata", async t => {
     const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -19,14 +19,14 @@ test("article plugins return sanitized HTML and preserve the title as metadata",
         <meta property="og:image" content="${image}"></head>
         <body><article><h1>${title}</h1><p>${(paragraph + " ").repeat(10)}</p>
         <script>tracking()</script></article></body></html>`;
-    const articlePlugins = [extractus, readability, defuddle, defuddleKeepLowScoring];
+    const articlePlugins = [extractus, readability, defuddle, defuddle.configure({ keepLowScoring: true })];
 
     for (const plugin of articlePlugins) {
         const document = new DOMParser().parseFromString(html, "text/html");
         const scraper = new MetaScraper({
             document,
             url: "https://example.com/observatory",
-            plugins: [rawHtml, plugin],
+            plugins: [plugin],
         });
 
         const results = await scraper.scrape(plugin.name);
@@ -38,4 +38,24 @@ test("article plugins return sanitized HTML and preserve the title as metadata",
             assert.deepEqual(results.find(result => result.kind === "image-url"), { kind: "image-url", content: image });
         }
     }
+});
+
+test("a named Defuddle configuration retains blocks the default removes", async () => {
+    const paragraph = "The entrance to the observatory faces west. Visitors can use the lower path to reach the main exhibit. ";
+    const html = `<html><head><title>Visiting the observatory</title></head>
+        <body><article><h1>Visiting the observatory</h1>
+        <p>${paragraph.repeat(6)}</p>
+        <div><a href="/map">Map of the grounds</a> <a href="/tickets">Tickets</a> <a href="/hours">Hours</a></div>
+        <p>${paragraph.repeat(6)}</p></article></body></html>`;
+    const document = new DOMParser().parseFromString(html, "text/html");
+    const scraper = new MetaScraper({
+        document,
+        url: "https://example.com/observatory",
+        plugins: [defuddle, defuddle.configure({ name: "defuddleAll", keepLowScoring: true })],
+    });
+
+    const [filtered] = await scraper.scrape("defuddle");
+    const [retained] = await scraper.scrape("defuddleAll");
+    assert.doesNotMatch(filtered.content, /Map of the grounds/);
+    assert.match(retained.content, /Map of the grounds/);
 });

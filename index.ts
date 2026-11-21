@@ -15,6 +15,10 @@ export interface Plugin {
   ): readonly Extraction[] | Promise<readonly Extraction[]>;
 }
 
+export interface ConfigurablePlugin<Options extends { name?: string }> extends Plugin {
+  configure(options: Options): Plugin;
+}
+
 export class MetaScraper implements Scraper {
   readonly document: Document;
   readonly url: string;

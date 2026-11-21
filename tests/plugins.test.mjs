@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DOMParser } from "linkedom";
-import { MetaScraper } from "meta-scraper";
-import { openGraph } from "meta-scraper/plugins/open-graph";
-import { rawHtml } from "meta-scraper/plugins/raw-html";
-import * as builtins from "meta-scraper/plugins";
-import { sanitizedHtml } from "meta-scraper/plugins/sanitize-html";
-import { jsonLd, microdata } from "meta-scraper/plugins/structured-data";
+import { MetaScraper } from "page-extract";
+import { openGraph } from "page-extract/plugins/open-graph";
+import { rawHtml } from "page-extract/plugins/raw-html";
+import * as builtins from "page-extract/plugins";
+import { sanitizedHtml } from "page-extract/plugins/sanitize-html";
+import { jsonLd, microdata } from "page-extract/plugins/structured-data";
 
 const url = "https://example.com/observatory";
 function create(plugins, body = "") {
@@ -80,8 +80,9 @@ test("generic Microdata retains arbitrary properties, independent scopes, nested
 });
 
 test("raw and sanitized HTML are independently selectable", async () => {
-    const scraper = create([rawHtml, sanitizedHtml], "<script>hidden()</script><p>Visible.</p>");
-    assert.match((await scraper.scrape("rawHtml"))[0].content, /hidden\(\)/);
+    const html = "<script>hidden()</script><p>Visible.</p>";
+    assert.match((await create([rawHtml], html).scrape("rawHtml"))[0].content, /hidden\(\)/);
+    const scraper = create([sanitizedHtml], html);
     assert.deepEqual(await scraper.scrape("sanitizedHtml"), [{ kind: "html", content: "<p>Visible.</p>" }]);
 });
 
@@ -94,10 +95,13 @@ test("central and direct imports expose the same plugin objects", async () => {
         "open-graph": ["openGraph"],
         readability: ["readability"],
         postlight: ["postlight"],
-        defuddle: ["defuddle", "defuddleKeepLowScoring"],
+        markdown: ["markdown"],
+        microformats: ["microformats"],
+        "semantic-html": ["semanticHtml"],
+        defuddle: ["defuddle"],
     };
     for (const [path, names] of Object.entries(modules)) {
-        const exports = await import(`meta-scraper/plugins/${path}`);
+        const exports = await import(`page-extract/plugins/${path}`);
         assert.deepEqual(Object.keys(exports).sort(), names);
         for (const name of names) {
             assert.equal(exports[name], builtins[name]);
@@ -129,7 +133,7 @@ test("JSON-LD reads scripts without serializing the page", async () => {
 });
 
 test("plugins return an empty array when the page has no matching content", async () => {
-    const scraper = create([jsonLd, microdata, rawHtml, sanitizedHtml, openGraph]);
+    const scraper = create([jsonLd, microdata, sanitizedHtml, openGraph]);
     for (const method of ["jsonLd", "microdata", "openGraph", "sanitizedHtml"]) {
         assert.deepEqual(await scraper.scrape(method), []);
     }
