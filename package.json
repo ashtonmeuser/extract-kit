@@ -1,9 +1,16 @@
 {
-    "name": "extract-kit",
+    "name": "@ashtonmeuser/extract-kit",
     "type": "module",
     "author": "Ashton Meuser",
     "version": "1.0.0",
     "description": "A browser extraction toolkit with composable plugins",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/ashtonmeuser/extract-kit.git"
+    },
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com"
+    },
     "dependencies": {
         "@extractus/article-extractor": "^8.1.0",
         "@mozilla/readability": "^0.6.0",
@@ -30,7 +37,7 @@
         "test": "node --test",
         "test:coverage": "pnpm build:js --sourcemap && c8 node --test",
         "build:js": "esbuild index.ts plugins/*.ts --bundle --platform=browser --format=esm --splitting --outdir=dist",
-        "build:package": "pnpm build:js && tsc --declaration --emitDeclarationOnly --outDir dist",
+        "build:package": "pnpm build:js && tsc --declaration --emitDeclarationOnly",
         "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
         "prepack": "pnpm clean && pnpm build"
     },

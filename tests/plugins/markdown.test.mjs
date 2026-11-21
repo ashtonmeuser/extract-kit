@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DOMParser } from "linkedom";
-import { markdown } from "extract-kit/plugins/markdown";
-import { semanticHtml } from "extract-kit/plugins/semantic-html";
+import { markdown } from "@ashtonmeuser/extract-kit/plugins/markdown";
+import { semanticHtml } from "@ashtonmeuser/extract-kit/plugins/semantic-html";
 import { createKit as create } from "../fixtures.mjs";
 
 test("Markdown converts semantic HTML or a configured source", async t => {

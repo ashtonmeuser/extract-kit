@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DOMParser } from "linkedom";
-import { ExtractKit } from "extract-kit";
+import { ExtractKit } from "@ashtonmeuser/extract-kit";
 import { createKit as create, url } from "./fixtures.mjs";
 
 test("a custom plugin can read the page title and the default document URL", async () => {

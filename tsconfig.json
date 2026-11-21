@@ -1,12 +1,6 @@
 {
     "compilerOptions": {
-        "lib": [
-            "ES2022",
-            "DOM",
-            "DOM.Iterable"
-        ],
-        "module": "ESNext",
-        "moduleResolution": "Bundler",
+        "module": "Preserve",
         "strict": true,
         "target": "ES2022",
         "outDir": "dist"

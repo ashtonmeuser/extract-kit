@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { rawHtml } from "extract-kit/plugins/raw-html";
-import { sanitizedHtml } from "extract-kit/plugins/sanitize-html";
-import { semanticHtml } from "extract-kit/plugins/semantic-html";
+import { rawHtml } from "@ashtonmeuser/extract-kit/plugins/raw-html";
+import { sanitizedHtml } from "@ashtonmeuser/extract-kit/plugins/sanitize-html";
+import { semanticHtml } from "@ashtonmeuser/extract-kit/plugins/semantic-html";
 import { createKit as create } from "../fixtures.mjs";
 
 test("raw and sanitized HTML are independently selectable", async () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import * as builtins from "extract-kit/plugins";
+import * as builtins from "@ashtonmeuser/extract-kit/plugins";
 
 test("central and direct imports expose the same plugin objects", async () => {
     const modules = {
@@ -17,7 +17,7 @@ test("central and direct imports expose the same plugin objects", async () => {
         pipeline: ["pipeline"],
     };
     for (const [path, names] of Object.entries(modules)) {
-        const exports = await import(`extract-kit/plugins/${path}`);
+        const exports = await import(`@ashtonmeuser/extract-kit/plugins/${path}`);
         assert.deepEqual(Object.keys(exports).sort(), names);
         for (const name of names) {
             assert.equal(exports[name], builtins[name]);

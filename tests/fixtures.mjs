@@ -1,5 +1,5 @@
 import { DOMParser } from "linkedom";
-import { ExtractKit } from "extract-kit";
+import { ExtractKit } from "@ashtonmeuser/extract-kit";
 
 export const url = "https://example.com/observatory";
 

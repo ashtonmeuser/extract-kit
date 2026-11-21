@@ -2,11 +2,19 @@
 
 A browser toolkit for extracting structured data, metadata, and article content from a DOM document. Register the plugins you need and call them by name. Each call returns an array of typed results, or `[]` when the plugin finds nothing.
 
+## Installation
+
+Configure the `@ashtonmeuser` scope to use `https://npm.pkg.github.com` and authenticate with a GitHub credential that can read the package. Then run `pnpm add @ashtonmeuser/extract-kit`.
+
+## Releases
+
+Set the version in `package.json`, commit it, and push the matching Git tag (for example, `v1.0.0`). GitHub Actions builds the package, runs the tests, and publishes it to GitHub Packages.
+
 ## Basic Use
 
 ```ts
-import { ExtractKit } from "extract-kit";
-import { jsonLd, microdata } from "extract-kit/plugins";
+import { ExtractKit } from "@ashtonmeuser/extract-kit";
+import { jsonLd, microdata } from "@ashtonmeuser/extract-kit/plugins";
 
 const kit = new ExtractKit({ document, plugins: [jsonLd, microdata] });
 
@@ -21,7 +29,7 @@ See [extraction.ts](extraction.ts) for possible result types.
 
 ## Included Plugins
 
-All built-in plugins are available from `extract-kit/plugins`.
+All built-in plugins are available from `@ashtonmeuser/extract-kit/plugins`.
 
 Plugin | Extracts | Required Plugins | Source
 --- | --- | --- | ---
@@ -45,8 +53,8 @@ Call `configure(options)` before registering a plugin. A configured plugin uses 
 - `markdown` uses `semanticHtml` by default. Set `source` to the name of another registered plugin that returns HTML.
 
 ```ts
-import { ExtractKit } from "extract-kit";
-import { defuddle, markdown, semanticHtml } from "extract-kit/plugins";
+import { ExtractKit } from "@ashtonmeuser/extract-kit";
+import { defuddle, markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
 
 const kit = new ExtractKit({
   document,
@@ -74,8 +82,8 @@ Set a plan with `pipeline.configure({ plan })`. The configured plugin uses the n
 Plugin errors propagate to the caller.
 
 ```ts
-import { ExtractKit } from "extract-kit";
-import { openGraph, pipeline, readability, semanticHtml } from "extract-kit/plugins";
+import { ExtractKit } from "@ashtonmeuser/extract-kit";
+import { openGraph, pipeline, readability, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
 
 const myCustomPipeline = pipeline.configure({
   name: "myCustomPipeline",
@@ -93,7 +101,7 @@ const results = await kit.extract("myCustomPipeline");
 Give the plugin a unique name and an `execute(context)` function that returns an array of results. The `PluginContext` provides the document, its URL, and `context.extract(name)` to call other registered plugins. The function can be async.
 
 ```ts
-import type { Plugin } from "extract-kit";
+import type { Plugin } from "@ashtonmeuser/extract-kit";
 
 const pageTitle: Plugin = {
   name: "pageTitle",
@@ -106,4 +114,4 @@ const pageTitle: Plugin = {
 
 Add `pageTitle` to the `plugins` array, then call `await kit.extract("pageTitle")`.
 
-To accept configuration, use `ConfigurablePlugin<Options>` from `extract-kit` and include an optional `name` in your options type. Return a new `Plugin` from `configure(options)` with the selected name. Its `execute` method can close over the options.
+To accept configuration, use `ConfigurablePlugin<Options>` from `@ashtonmeuser/extract-kit` and include an optional `name` in your options type. Return a new `Plugin` from `configure(options)` with the selected name. Its `execute` method can close over the options.

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { microformats } from "extract-kit/plugins/microformats";
-import { openGraph } from "extract-kit/plugins/open-graph";
-import { jsonLd, microdata } from "extract-kit/plugins/structured-data";
+import { microformats } from "@ashtonmeuser/extract-kit/plugins/microformats";
+import { openGraph } from "@ashtonmeuser/extract-kit/plugins/open-graph";
+import { jsonLd, microdata } from "@ashtonmeuser/extract-kit/plugins/structured-data";
 import { createKit as create } from "../fixtures.mjs";
 
 test("JSON-LD returns each valid script as a parsed root, including arrays and unrelated nodes", async () => {

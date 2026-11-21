@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DOMParser } from "linkedom";
-import { ExtractKit } from "extract-kit";
-import { defuddle, extractus, readability } from "extract-kit/plugins";
+import { ExtractKit } from "@ashtonmeuser/extract-kit";
+import { defuddle, extractus, readability } from "@ashtonmeuser/extract-kit/plugins";
 
 function installDOMParser(t) {
     const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");

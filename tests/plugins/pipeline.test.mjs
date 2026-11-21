@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { pipeline } from "extract-kit/plugins";
+import { pipeline } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit } from "../fixtures.mjs";
 
 function source(calls, name, ...content) {
