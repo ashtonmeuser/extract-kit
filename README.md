@@ -34,7 +34,6 @@ Plugin | Extracts | Required Plugins | Source
 `markdown` | Markdown from an HTML plugin | `semanticHtml` by default | [`turndown`](https://www.npmjs.com/package/turndown)
 `extractus` | Article content | | [`@extractus/article-extractor`](https://www.npmjs.com/package/@extractus/article-extractor)
 `readability` | Article content | | [`@mozilla/readability`](https://www.npmjs.com/package/@mozilla/readability)
-`postlight` | Article content | | [`@postlight/parser`](https://www.npmjs.com/package/@postlight/parser)
 `defuddle` | Article content | | [`defuddle`](https://www.npmjs.com/package/defuddle)
 
 ### Configuring Plugins

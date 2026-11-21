@@ -7,7 +7,6 @@
     "dependencies": {
         "@extractus/article-extractor": "^8.1.0",
         "@mozilla/readability": "^0.6.0",
-        "@postlight/parser": "^2.2.3",
         "cheerio": "^1.2.0",
         "defuddle": "^0.19.13",
         "microformats-parser": "^2.0.6",
@@ -28,9 +27,9 @@
         "build": "pnpm build:package",
         "format": "prettier --write \"**/*.ts\"",
         "pretest": "pnpm build",
-        "test": "node --test tests/*.test.mjs",
-        "test:coverage": "pnpm build:js --sourcemap && c8 node --test tests/*.test.mjs",
-        "build:js": "esbuild index.ts plugins/*.ts --bundle --platform=browser --external:jsdom --format=esm --splitting --outdir=dist",
+        "test": "node --test",
+        "test:coverage": "pnpm build:js --sourcemap && c8 node --test",
+        "build:js": "esbuild index.ts plugins/*.ts --bundle --platform=browser --format=esm --splitting --outdir=dist",
         "build:package": "pnpm build:js && tsc --declaration --emitDeclarationOnly --outDir dist",
         "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
         "prepack": "pnpm clean && pnpm build"

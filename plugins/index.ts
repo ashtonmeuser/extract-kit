@@ -5,7 +5,6 @@ export { openGraph } from "./open-graph.js";
 export { extractus } from "./extractus.js";
 export { readability } from "./readability.js";
 export { defuddle } from "./defuddle.js";
-export { postlight } from "./postlight.js";
 export { markdown } from "./markdown.js";
 export { microformats } from "./microformats.js";
 export { semanticHtml } from "./semantic-html.js";
