@@ -2,24 +2,26 @@ import type { Extraction } from "./extraction.js";
 
 export type * from "./extraction.js";
 
-export interface Scraper {
+export interface PluginContext {
   readonly document: Document;
   readonly url: string;
-  scrape(method: string): Promise<readonly Extraction[]>;
+  extract(method: string): Promise<readonly Extraction[]>;
 }
 
 export interface Plugin {
   readonly name: string;
   execute(
-    scraper: Scraper,
+    context: PluginContext,
   ): readonly Extraction[] | Promise<readonly Extraction[]>;
 }
 
-export interface ConfigurablePlugin<Options extends { name?: string }> extends Plugin {
+export interface ConfigurablePlugin<
+  Options extends { name?: string },
+> extends Plugin {
   configure(options: Options): Plugin;
 }
 
-export class MetaScraper implements Scraper {
+export class ExtractKit implements PluginContext {
   readonly document: Document;
   readonly url: string;
   readonly #plugins = new Map<string, Plugin>();
@@ -42,7 +44,7 @@ export class MetaScraper implements Scraper {
     }
   }
 
-  scrape(method: string) {
+  extract(method: string) {
     return this.#execute(method, []);
   }
 
@@ -60,7 +62,7 @@ export class MetaScraper implements Scraper {
     return plugin.execute({
       document: this.document,
       url: this.url,
-      scrape: (dependency) => this.#execute(dependency, path),
+      extract: (dependency) => this.#execute(dependency, path),
     });
   }
 }

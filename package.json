@@ -1,9 +1,9 @@
 {
-    "name": "page-extract",
+    "name": "extract-kit",
     "type": "module",
     "author": "Ashton Meuser",
     "version": "1.0.0",
-    "description": "A browser scraper with composable extraction plugins",
+    "description": "A browser extraction toolkit with composable plugins",
     "dependencies": {
         "@extractus/article-extractor": "^8.1.0",
         "@mozilla/readability": "^0.6.0",

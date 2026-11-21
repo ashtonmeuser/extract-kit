@@ -1,10 +1,14 @@
-import type { ConfigurablePlugin, MarkdownExtraction, Scraper } from "../index.js";
+import type {
+  ConfigurablePlugin,
+  MarkdownExtraction,
+  PluginContext,
+} from "../index.js";
 
 async function toMarkdown(
-  scraper: Scraper,
+  context: PluginContext,
   method: string,
 ): Promise<MarkdownExtraction[]> {
-  const sources = (await scraper.scrape(method)).filter(
+  const sources = (await context.extract(method)).filter(
     (result) => result.kind === "html",
   );
   if (!sources.length) return [];
@@ -28,11 +32,11 @@ export const markdown: ConfigurablePlugin<{
   source?: string;
 }> = {
   name: "markdown",
-  execute: (scraper) => toMarkdown(scraper, "semanticHtml"),
+  execute: (context) => toMarkdown(context, "semanticHtml"),
   configure({ name = "markdown", source = "semanticHtml" }) {
     return {
       name,
-      execute: (scraper) => toMarkdown(scraper, source),
+      execute: (context) => toMarkdown(context, source),
     };
   },
 };

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DOMParser } from "linkedom";
-import { MetaScraper } from "page-extract";
-import { defuddle, extractus, readability } from "page-extract/plugins";
+import { ExtractKit } from "extract-kit";
+import { defuddle, extractus, readability } from "extract-kit/plugins";
 
 function installDOMParser(t) {
     const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -27,13 +27,13 @@ test("article plugins return sanitized HTML and preserve the title as metadata",
 
     for (const plugin of articlePlugins) {
         const document = new DOMParser().parseFromString(html, "text/html");
-        const scraper = new MetaScraper({
+        const kit = new ExtractKit({
             document,
             url: "https://example.com/observatory",
             plugins: [plugin],
         });
 
-        const results = await scraper.scrape(plugin.name);
+        const results = await kit.extract(plugin.name);
         assert.equal(results[0]?.kind, "html", plugin.name);
         assert.ok(results[0].content.includes(paragraph), plugin.name);
         assert.doesNotMatch(results[0].content, /tracking\(\)/, plugin.name);
@@ -48,12 +48,12 @@ test("Extractus returns no results for missing markup or a page without a readab
     installDOMParser(t);
     for (const html of ["", "<html><head><title>Observatory</title></head><body><p>A short caption.</p></body></html>"]) {
         const document = new DOMParser().parseFromString(html, "text/html");
-        const scraper = new MetaScraper({
+        const kit = new ExtractKit({
             document,
             url: "https://example.com/observatory",
             plugins: [extractus],
         });
-        assert.deepEqual(await scraper.scrape("extractus"), []);
+        assert.deepEqual(await kit.extract("extractus"), []);
     }
 });
 
@@ -63,13 +63,13 @@ test("Extractus returns article HTML and metadata when there is no image", async
     const document = new DOMParser().parseFromString(`
         <html><head><title>Observatory tours</title><meta name="author" content="Pat"></head>
         <body><article><p>${paragraph.repeat(10)}</p></article></body></html>`, "text/html");
-    const scraper = new MetaScraper({
+    const kit = new ExtractKit({
         document,
         url: "https://example.com/observatory",
         plugins: [extractus],
     });
 
-    const results = await scraper.scrape("extractus");
+    const results = await kit.extract("extractus");
     assert.deepEqual(results.map(result => result.kind), ["html", "json"]);
     assert.match(results[0].content, /offers tours of the main telescope/);
     assert.equal(results[1].content.title, "Observatory tours");
@@ -85,14 +85,14 @@ test("a named Defuddle configuration retains blocks the default removes", async 
         <div><a href="/map">Map of the grounds</a> <a href="/tickets">Tickets</a> <a href="/hours">Hours</a></div>
         <p>${paragraph.repeat(6)}</p></article></body></html>`;
     const document = new DOMParser().parseFromString(html, "text/html");
-    const scraper = new MetaScraper({
+    const kit = new ExtractKit({
         document,
         url: "https://example.com/observatory",
         plugins: [defuddle, defuddle.configure({ name: "defuddleAll", keepLowScoring: true })],
     });
 
-    const [filtered] = await scraper.scrape("defuddle");
-    const [retained] = await scraper.scrape("defuddleAll");
+    const [filtered] = await kit.extract("defuddle");
+    const [retained] = await kit.extract("defuddleAll");
     assert.doesNotMatch(filtered.content, /Map of the grounds/);
     assert.match(retained.content, /Map of the grounds/);
 });

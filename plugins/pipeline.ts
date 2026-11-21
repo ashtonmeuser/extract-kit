@@ -1,4 +1,8 @@
-import type { ConfigurablePlugin, Extraction, Scraper } from "../index.js";
+import type {
+  ConfigurablePlugin,
+  Extraction,
+  PluginContext,
+} from "../index.js";
 
 interface PipelineOptions {
   name?: string;
@@ -16,13 +20,13 @@ interface PipelineGroup {
 
 async function evaluate(
   step: PipelineStep,
-  scraper: Scraper,
+  context: PluginContext,
 ): Promise<readonly Extraction[]> {
-  if (typeof step === "string") return scraper.scrape(step);
+  if (typeof step === "string") return context.extract(step);
 
   if (step.op === "first") {
     for (const child of step.steps) {
-      const results = await evaluate(child, scraper);
+      const results = await evaluate(child, context);
       if (results.length) return results;
     }
     return [];
@@ -30,7 +34,7 @@ async function evaluate(
 
   const results: Extraction[] = [];
   for (const child of step.steps) {
-    const batch = await evaluate(child, scraper);
+    const batch = await evaluate(child, context);
     for (const result of batch) results.push(result);
   }
   return results;
@@ -56,7 +60,7 @@ export const pipeline: ConfigurablePlugin<PipelineOptions> & {
     return {
       name,
       execute:
-        plan == null ? pipeline.execute : (scraper) => evaluate(plan, scraper),
+        plan == null ? pipeline.execute : (context) => evaluate(plan, context),
     };
   },
 };

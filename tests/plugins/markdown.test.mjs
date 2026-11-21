@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DOMParser } from "linkedom";
-import { markdown } from "page-extract/plugins/markdown";
-import { semanticHtml } from "page-extract/plugins/semantic-html";
-import { createScraper as create } from "../fixtures.mjs";
+import { markdown } from "extract-kit/plugins/markdown";
+import { semanticHtml } from "extract-kit/plugins/semantic-html";
+import { createKit as create } from "../fixtures.mjs";
 
 test("Markdown converts semantic HTML or a configured source", async t => {
     const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -25,14 +25,14 @@ test("Markdown converts semantic HTML or a configured source", async t => {
             { kind: "html", content: "<p>Open at noon</p>" },
         ],
     };
-    const scraper = create([
+    const kit = create([
         semanticHtml, markdown, source,
         markdown.configure({ name: "tourMarkdown", source: "customHtml" }),
     ], html);
-    assert.deepEqual(await scraper.scrape("markdown"), [{ kind: "markdown", content: "# Observatory\n\n-   [Visit](/visit)" }]);
-    assert.deepEqual(await scraper.scrape("tourMarkdown"), [
+    assert.deepEqual(await kit.extract("markdown"), [{ kind: "markdown", content: "# Observatory\n\n-   [Visit](/visit)" }]);
+    assert.deepEqual(await kit.extract("tourMarkdown"), [
         { kind: "markdown", content: "**Tour**" },
         { kind: "markdown", content: "Open at noon" },
     ]);
-    assert.deepEqual(await create([markdown, semanticHtml], "<p>No landmark</p>").scrape("markdown"), []);
+    assert.deepEqual(await create([markdown, semanticHtml], "<p>No landmark</p>").extract("markdown"), []);
 });

@@ -1,7 +1,11 @@
-import type { ConfigurablePlugin, Extraction, Scraper } from "../index.js";
+import type {
+  ConfigurablePlugin,
+  Extraction,
+  PluginContext,
+} from "../index.js";
 
 async function executeDefuddle(
-  { document, url }: Scraper,
+  { document, url }: PluginContext,
   removeLowScoring: boolean,
 ) {
   const [{ default: Defuddle }, { sanitizeHtml }] = await Promise.all([
@@ -26,11 +30,11 @@ export const defuddle: ConfigurablePlugin<{
   keepLowScoring?: boolean;
 }> = {
   name: "defuddle",
-  execute: (scraper) => executeDefuddle(scraper, true),
+  execute: (context) => executeDefuddle(context, true),
   configure({ name = "defuddle", keepLowScoring = false }) {
     return {
       name,
-      execute: (scraper) => executeDefuddle(scraper, !keepLowScoring),
+      execute: (context) => executeDefuddle(context, !keepLowScoring),
     };
   },
 };

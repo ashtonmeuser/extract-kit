@@ -1,27 +1,27 @@
-# page-extract
+# extract-kit
 
-A browser scraper for extracting structured data, metadata, and article content from a DOM document. Register the plugins you need and call them by name. Each call returns an array of typed results, or `[]` when the plugin finds nothing.
+A browser toolkit for extracting structured data, metadata, and article content from a DOM document. Register the plugins you need and call them by name. Each call returns an array of typed results, or `[]` when the plugin finds nothing.
 
 ## Basic Use
 
 ```ts
-import { MetaScraper } from "page-extract";
-import { jsonLd, microdata } from "page-extract/plugins";
+import { ExtractKit } from "extract-kit";
+import { jsonLd, microdata } from "extract-kit/plugins";
 
-const scraper = new MetaScraper({ document, plugins: [jsonLd, microdata] });
+const kit = new ExtractKit({ document, plugins: [jsonLd, microdata] });
 
-for (const result of await scraper.scrape("jsonLd")) {
+for (const result of await kit.extract("jsonLd")) {
   console.log(result.content);
 }
 ```
 
-An array of results is returned from `scrape()`. Each result has a `kind` and `content`. A plugin can return several results of different kinds, such as article HTML and an image URL. In the example above, each `jsonLd` result has `kind: "json"` and its `content` is an already-parsed JSON value.
+An array of results is returned from `extract()`. Each result has a `kind` and `content`. A plugin can return several results of different kinds, such as article HTML and an image URL. In the example above, each `jsonLd` result has `kind: "json"` and its `content` is an already-parsed JSON value.
 
 See [extraction.ts](extraction.ts) for possible result types.
 
 ## Included Plugins
 
-All built-in plugins are available from `page-extract/plugins`.
+All built-in plugins are available from `extract-kit/plugins`.
 
 Plugin | Extracts | Required Plugins | Source
 --- | --- | --- | ---
@@ -39,16 +39,16 @@ Plugin | Extracts | Required Plugins | Source
 
 ### Configuring Plugins
 
-Call `configure(options)` before registering a plugin. A configured plugin uses the default name unless you pass a custom `name`. Use distinct names to register multiple configurations, then pass the registered name to `scrape()`.
+Call `configure(options)` before registering a plugin. A configured plugin uses the default name unless you pass a custom `name`. Use distinct names to register multiple configurations, then pass the registered name to `extract()`.
 
 - `defuddle` removes low-scoring nodes by default. Set `keepLowScoring: true` to keep them.
 - `markdown` uses `semanticHtml` by default. Set `source` to the name of another registered plugin that returns HTML.
 
 ```ts
-import { MetaScraper } from "page-extract";
-import { defuddle, markdown, semanticHtml } from "page-extract/plugins";
+import { ExtractKit } from "extract-kit";
+import { defuddle, markdown, semanticHtml } from "extract-kit/plugins";
 
-const scraper = new MetaScraper({
+const kit = new ExtractKit({
   document,
   plugins: [
     semanticHtml,
@@ -58,8 +58,8 @@ const scraper = new MetaScraper({
   ],
 });
 
-const pageMarkdown = await scraper.scrape("markdown");
-const articleMarkdown = await scraper.scrape("defuddleMarkdown");
+const pageMarkdown = await kit.extract("markdown");
+const articleMarkdown = await kit.extract("defuddleMarkdown");
 ```
 
 ### Using the Pipeline Plugin
@@ -74,26 +74,26 @@ Set a plan with `pipeline.configure({ plan })`. The configured plugin uses the n
 Plugin errors propagate to the caller.
 
 ```ts
-import { MetaScraper } from "page-extract";
-import { openGraph, pipeline, readability, semanticHtml } from "page-extract/plugins";
+import { ExtractKit } from "extract-kit";
+import { openGraph, pipeline, readability, semanticHtml } from "extract-kit/plugins";
 
 const myCustomPipeline = pipeline.configure({
   name: "myCustomPipeline",
   plan: pipeline.all(pipeline.first("semanticHtml", "readability"), "openGraph"),
 });
-const scraper = new MetaScraper({
+const kit = new ExtractKit({
   document,
   plugins: [semanticHtml, openGraph, readability, myCustomPipeline],
 });
-const results = await scraper.scrape("myCustomPipeline");
+const results = await kit.extract("myCustomPipeline");
 ```
 
 ## Write a Plugin
 
-Give the plugin a unique name and an `execute(scraper)` function that returns an array of results. The function can be async and can call other registered plugins with `scraper.scrape(name)`.
+Give the plugin a unique name and an `execute(context)` function that returns an array of results. The `PluginContext` provides the document, its URL, and `context.extract(name)` to call other registered plugins. The function can be async.
 
 ```ts
-import type { Plugin } from "page-extract";
+import type { Plugin } from "extract-kit";
 
 const pageTitle: Plugin = {
   name: "pageTitle",
@@ -104,6 +104,6 @@ const pageTitle: Plugin = {
 };
 ```
 
-Add `pageTitle` to the scraper's plugin list, then call `await scraper.scrape("pageTitle")`.
+Add `pageTitle` to the `plugins` array, then call `await kit.extract("pageTitle")`.
 
-To accept configuration, use `ConfigurablePlugin<Options>` from `page-extract` and include an optional `name` in your options type. Return a new `Plugin` from `configure(options)` with the selected name. Its `execute` method can close over the options.
+To accept configuration, use `ConfigurablePlugin<Options>` from `extract-kit` and include an optional `name` in your options type. Return a new `Plugin` from `configure(options)` with the selected name. Its `execute` method can close over the options.
