@@ -1,4 +1,4 @@
-import type { Plugin } from "../index.js";
+import type { Plugin } from "../index.ts";
 
 const excluded = "aside, nav, footer, [hidden], [aria-hidden='true']";
 
@@ -20,7 +20,7 @@ export const semanticHtml: Plugin = {
     const region = articles.length === 1 ? articles[0] : main;
     if (!region) return [];
 
-    const { sanitizeHtml } = await import("../utils.js");
+    const { sanitizeHtml } = await import("../utils.ts");
     const content = sanitizeHtml(region.outerHTML);
     return content ? [{ kind: "html", content }] : [];
   },

@@ -1,4 +1,4 @@
-import type { Extraction, Plugin } from "../index.js";
+import type { Extraction, Plugin } from "../index.ts";
 
 export const readability: Plugin = {
   name: "readability",
@@ -10,7 +10,7 @@ export const readability: Plugin = {
       { sanitizeHtml },
     ] = await Promise.all([
       import("@mozilla/readability"),
-      import("../utils.js"),
+      import("../utils.ts"),
     ]);
     const article = new Readability(
       document.cloneNode(true) as Document,

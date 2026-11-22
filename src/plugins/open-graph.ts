@@ -1,4 +1,4 @@
-import type { Extraction, Plugin } from "../index.js";
+import type { Extraction, Plugin } from "../index.ts";
 
 export const openGraph: Plugin = {
   name: "openGraph",

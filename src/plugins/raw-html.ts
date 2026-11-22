@@ -1,4 +1,4 @@
-import type { Plugin } from "../index.js";
+import type { Plugin } from "../index.ts";
 
 export const rawHtml: Plugin = {
   name: "rawHtml",

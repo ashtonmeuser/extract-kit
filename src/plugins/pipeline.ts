@@ -2,7 +2,7 @@ import type {
   ConfigurablePlugin,
   Extraction,
   PluginContext,
-} from "../index.js";
+} from "../index.ts";
 
 interface PipelineOptions {
   name?: string;

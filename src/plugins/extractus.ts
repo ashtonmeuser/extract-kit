@@ -1,4 +1,4 @@
-import type { Extraction, Plugin } from "../index.js";
+import type { Extraction, Plugin } from "../index.ts";
 
 export const extractus: Plugin = {
   name: "extractus",
@@ -8,7 +8,7 @@ export const extractus: Plugin = {
 
     const [{ extractFromHtml }, { sanitizeHtml }] = await Promise.all([
       import("@extractus/article-extractor"),
-      import("../utils.js"),
+      import("../utils.ts"),
     ]);
     const article = await extractFromHtml(html, url);
     const body = sanitizeHtml(article?.content);

@@ -2,7 +2,7 @@ import type {
   ConfigurablePlugin,
   MarkdownExtraction,
   PluginContext,
-} from "../index.js";
+} from "../index.ts";
 
 async function toMarkdown(
   context: PluginContext,

@@ -2,7 +2,7 @@ import type {
   ConfigurablePlugin,
   Extraction,
   PluginContext,
-} from "../index.js";
+} from "../index.ts";
 
 async function executeDefuddle(
   { document, url }: PluginContext,
@@ -10,7 +10,7 @@ async function executeDefuddle(
 ) {
   const [{ default: Defuddle }, { sanitizeHtml }] = await Promise.all([
     import("defuddle"),
-    import("../utils.js"),
+    import("../utils.ts"),
   ]);
   const article = new Defuddle(document, {
     url,

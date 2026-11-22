@@ -1,6 +1,6 @@
-import type { Extraction } from "./extraction.js";
+import type { Extraction } from "./extraction.ts";
 
-export type * from "./extraction.js";
+export type * from "./extraction.ts";
 
 export interface PluginContext {
   readonly document: Document;

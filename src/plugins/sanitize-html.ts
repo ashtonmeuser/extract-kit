@@ -1,4 +1,4 @@
-import type { Plugin } from "../index.js";
+import type { Plugin } from "../index.ts";
 
 export const sanitizedHtml: Plugin = {
   name: "sanitizedHtml",
@@ -6,7 +6,7 @@ export const sanitizedHtml: Plugin = {
     const html = document.documentElement?.outerHTML;
     if (!html) return [];
 
-    const { sanitizeHtml } = await import("../utils.js");
+    const { sanitizeHtml } = await import("../utils.ts");
     const content = sanitizeHtml(html);
     return content ? [{ kind: "html", content }] : [];
   },

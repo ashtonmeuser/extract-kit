@@ -2,7 +2,7 @@
     "name": "@ashtonmeuser/extract-kit",
     "type": "module",
     "author": "Ashton Meuser",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "A browser extraction toolkit with composable plugins",
     "repository": {
         "type": "git",
@@ -14,7 +14,6 @@
     "dependencies": {
         "@extractus/article-extractor": "^8.1.0",
         "@mozilla/readability": "^0.6.0",
-        "cheerio": "^1.2.0",
         "defuddle": "^0.19.13",
         "microformats-parser": "^2.0.6",
         "sanitize-html": "^2.18.2",
@@ -25,21 +24,18 @@
         "@types/sanitize-html": "^2.16.2",
         "@types/turndown": "^5.0.6",
         "c8": "^12.0.0",
-        "esbuild": "^0.25.12",
         "linkedom": "0.18.12",
         "prettier": "^3.10.1",
+        "tsdown": "^0.23.7",
         "typescript": "5.9.3"
     },
     "scripts": {
-        "build": "pnpm build:package",
+        "build": "tsdown",
         "format": "prettier --write \"**/*.ts\"",
         "pretest": "pnpm build",
         "test": "tsc -p tests && node --test",
-        "test:coverage": "pnpm build:js --sourcemap && c8 node --test",
-        "build:js": "esbuild index.ts plugins/*.ts --bundle --platform=browser --format=esm --splitting --outdir=dist",
-        "build:package": "pnpm build:js && tsc --declaration --emitDeclarationOnly",
-        "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-        "prepack": "pnpm clean && pnpm build"
+        "test:coverage": "pnpm build --sourcemap && c8 node --test",
+        "prepack": "pnpm build"
     },
     "license": "MIT",
     "exports": {
@@ -50,10 +46,6 @@
         "./plugins": {
             "types": "./dist/plugins/index.d.ts",
             "import": "./dist/plugins/index.js"
-        },
-        "./plugins/*": {
-            "types": "./dist/plugins/*.d.ts",
-            "import": "./dist/plugins/*.js"
         }
     },
     "files": [

@@ -3,7 +3,9 @@
         "module": "Preserve",
         "strict": true,
         "target": "ES2022",
-        "outDir": "dist"
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "verbatimModuleSyntax": true
     },
-    "include": ["*.ts", "plugins/**/*.ts"]
+    "include": ["src/**/*.ts"]
 }
