@@ -1,0 +1,48 @@
+import type { Plugin } from "@ashtonmeuser/extract-kit";
+import assert from "node:assert/strict";
+import test from "node:test";
+import { markdown } from "@ashtonmeuser/extract-kit/plugins/markdown";
+import { semanticHtml } from "@ashtonmeuser/extract-kit/plugins/semantic-html";
+import { createKit as create, installDOMParser } from "../fixtures.ts";
+
+test("Markdown converts semantic HTML or a configured source", async (t) => {
+  installDOMParser(t);
+
+  const html = `
+        <nav>Navigation</nav><main><h1>Observatory</h1>
+        <ul><li><a href="/visit">Visit</a></li></ul></main>`;
+  const source: Plugin = {
+    name: "customHtml",
+    execute: () => [
+      { kind: "text", content: "Unrelated" },
+      {
+        kind: "html",
+        content: "<p><strong>Tour</strong></p><script>tracking()</script>",
+      },
+      { kind: "html", content: "<p>  </p>" },
+      { kind: "html", content: "<p>Open at noon</p>" },
+    ],
+  };
+  const kit = create(
+    [
+      semanticHtml,
+      markdown,
+      source,
+      markdown.configure({ name: "tourMarkdown", source: "customHtml" }),
+    ],
+    html,
+  );
+  assert.deepEqual(await kit.extract("markdown"), [
+    { kind: "markdown", content: "# Observatory\n\n-   [Visit](/visit)" },
+  ]);
+  assert.deepEqual(await kit.extract("tourMarkdown"), [
+    { kind: "markdown", content: "**Tour**" },
+    { kind: "markdown", content: "Open at noon" },
+  ]);
+  assert.deepEqual(
+    await create([markdown, semanticHtml], "<p>No landmark</p>").extract(
+      "markdown",
+    ),
+    [],
+  );
+});

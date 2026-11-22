@@ -35,7 +35,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build and pack
         run: npm pack --pack-destination "$RUNNER_TEMP"
-      - run: node --test
+      - run: pnpm exec tsc -p tests && node --test
       - name: Publish tested package
         run: npm publish "$RUNNER_TEMP"/ashtonmeuser-extract-kit-*.tgz
         env:

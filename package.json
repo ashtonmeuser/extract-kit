@@ -34,7 +34,7 @@
         "build": "pnpm build:package",
         "format": "prettier --write \"**/*.ts\"",
         "pretest": "pnpm build",
-        "test": "node --test",
+        "test": "tsc -p tests && node --test",
         "test:coverage": "pnpm build:js --sourcemap && c8 node --test",
         "build:js": "esbuild index.ts plugins/*.ts --bundle --platform=browser --format=esm --splitting --outdir=dist",
         "build:package": "pnpm build:js && tsc --declaration --emitDeclarationOnly",
