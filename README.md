@@ -20,7 +20,7 @@ const kit = new ExtractKit({ document, plugins: [semanticHtml, markdown] });
 const results = await kit.extract(markdown);
 ```
 
-If the page has no unambiguous article or main region, this returns `[]`. For less structured pages, register `readability` and configure Markdown with `markdown.configure({ source: readability.name })`.
+If the page has no unambiguous article or main region, this returns `[]`. For less structured pages, register `readability` and configure Markdown with `markdown.configure({ source: readability })`.
 
 To read JSON-LD, register the `jsonLd` plugin.
 
@@ -51,7 +51,7 @@ Import the `Extraction` type from `@ashtonmeuser/extract-kit` for the full union
 
 ## Included Plugins
 
-Import built-in plugins by name from `@ashtonmeuser/extract-kit/plugins`. When upgrading from v1, use this entry point in place of individual plugin subpaths such as `@ashtonmeuser/extract-kit/plugins/readability`.
+Import built-in plugins by name from `@ashtonmeuser/extract-kit/plugins`.
 
 Plugin | Extracts | Required Plugins | Source
 --- | --- | --- | ---
@@ -65,14 +65,14 @@ Plugin | Extracts | Required Plugins | Source
 `extractus` | Article content | | [`@extractus/article-extractor`](https://www.npmjs.com/package/@extractus/article-extractor)
 `readability` | Article content | | [`@mozilla/readability`](https://www.npmjs.com/package/@mozilla/readability)
 `defuddle` | Article content | | [`defuddle`](https://www.npmjs.com/package/defuddle)
-`pipeline` | Results from a plan of other plugins | Plugins named in the plan |
+`pipeline` | Results from a plan of other plugins | Plugins referenced in the plan |
 
 ### Configuring Plugins
 
 Call `configure(options)` before registering a plugin. A configured plugin uses the default name unless you pass a custom `name`. Use distinct names to register multiple configurations. Keep the object returned by `configure()` to call that configuration by instance.
 
 - `defuddle` removes low-scoring nodes by default. Set `keepLowScoring: true` to keep them.
-- `markdown` uses `semanticHtml` by default. Set `source` to the name of another registered plugin that returns HTML.
+- `markdown` uses `semanticHtml` by default. Set `source` to a registered plugin that returns HTML or to its name.
 
 ```ts
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
@@ -81,7 +81,7 @@ import { defuddle, markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plug
 const articleSource = defuddle.configure({ keepLowScoring: true });
 const defuddleMarkdown = markdown.configure({
   name: "defuddleMarkdown",
-  source: articleSource.name,
+  source: articleSource,
 });
 const kit = new ExtractKit({
   document,
@@ -96,7 +96,7 @@ const articleMarkdown = await kit.extract(defuddleMarkdown);
 
 The `pipeline` plugin allows composing a plan of other plugins.
 
-Set a plan with `pipeline.configure({ plan })`. The configured plugin uses the name `pipeline` unless you provide a custom `name`. Running it without a plan throws a configuration error. Nest `pipeline.first()` and `pipeline.all()` groups in any order. Each group runs its steps from left to right.
+Set a plan with `pipeline.configure({ plan })`. The configured plugin uses the name `pipeline` unless you provide a custom `name`. Running it without a plan throws a configuration error. A step can be a registered plugin instance, its name, or a nested `pipeline.first()` or `pipeline.all()` group. Each group runs its steps from left to right.
 
 - `all()` runs every step and combines their results in order. Empty steps contribute nothing.
 - `first()` stops at the first nonempty step and returns all its results. It returns `[]` if every step is empty.
@@ -109,7 +109,7 @@ import { openGraph, pipeline, readability, semanticHtml } from "@ashtonmeuser/ex
 
 const myCustomPipeline = pipeline.configure({
   name: "myCustomPipeline",
-  plan: pipeline.all(pipeline.first("semanticHtml", "readability"), "openGraph"),
+  plan: pipeline.all(pipeline.first(semanticHtml, readability), openGraph),
 });
 const kit = new ExtractKit({
   document,

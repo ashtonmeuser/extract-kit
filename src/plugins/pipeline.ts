@@ -1,6 +1,7 @@
 import type {
   ConfigurablePlugin,
   Extraction,
+  Plugin,
   PluginContext,
 } from "../index.ts";
 
@@ -9,7 +10,7 @@ interface PipelineOptions {
   plan: PipelineStep;
 }
 
-export type PipelineStep = string | PipelineGroup;
+export type PipelineStep = string | Plugin | PipelineGroup;
 
 type PipelineSteps = readonly [PipelineStep, ...PipelineStep[]];
 
@@ -22,7 +23,8 @@ async function evaluate(
   step: PipelineStep,
   context: PluginContext,
 ): Promise<readonly Extraction[]> {
-  if (typeof step === "string") return context.extract(step);
+  if (typeof step === "string" || "execute" in step)
+    return context.extract(step);
 
   if (step.op === "first") {
     for (const child of step.steps) {

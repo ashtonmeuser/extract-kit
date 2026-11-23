@@ -19,22 +19,24 @@ test("Markdown converts semantic HTML or a configured source", async () => {
       { kind: "html", content: "<p>Open at noon</p>" },
     ],
   };
+  const tourMarkdown = markdown.configure({ name: "tourMarkdown", source });
+  const namedSource = markdown.configure({
+    name: "namedSource",
+    source: "customHtml",
+  });
   const kit = create(
-    [
-      semanticHtml,
-      markdown,
-      source,
-      markdown.configure({ name: "tourMarkdown", source: "customHtml" }),
-    ],
+    [semanticHtml, markdown, source, tourMarkdown, namedSource],
     html,
   );
   expect(await kit.extract(markdown)).toStrictEqual([
     { kind: "markdown", content: "# Observatory\n\n-   [Visit](/visit)" },
   ]);
-  expect(await kit.extract("tourMarkdown")).toStrictEqual([
+  const tourResults = await kit.extract(tourMarkdown);
+  expect(tourResults).toStrictEqual([
     { kind: "markdown", content: "**Tour**" },
     { kind: "markdown", content: "Open at noon" },
   ]);
+  expect(await kit.extract(namedSource)).toStrictEqual(tourResults);
   expect(
     await create([markdown, semanticHtml], "<p>No landmark</p>").extract(
       markdown,

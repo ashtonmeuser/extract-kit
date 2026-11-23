@@ -27,10 +27,8 @@ test("running a pipeline without a plan reports a configuration error", async ()
 });
 
 test("a configured pipeline keeps the default name unless renamed", async () => {
-  const kit = createKit([
-    source([], "article", "Article"),
-    pipeline.configure({ plan: "article" }),
-  ]);
+  const article = source([], "article", "Article");
+  const kit = createKit([article, pipeline.configure({ plan: article })]);
 
   expect(await kit.extract("pipeline")).toStrictEqual([
     { kind: "text", content: "Article" },
@@ -39,16 +37,18 @@ test("a configured pipeline keeps the default name unless renamed", async () => 
 
 test("first skips an empty group and returns the full first nonempty batch", async () => {
   const calls: string[] = [];
+  const semanticHtml = source(calls, "semanticHtml");
+  const readability = source(calls, "readability", "Title", "Full article");
   const kit = createKit([
-    source(calls, "semanticHtml"),
+    semanticHtml,
     source(calls, "openGraph"),
-    source(calls, "readability", "Title", "Full article"),
+    readability,
     source(calls, "extractus", "Alternative article"),
     pipeline.configure({
       name: "bestArticle",
       plan: pipeline.first(
-        pipeline.all("semanticHtml", "openGraph"),
-        "readability",
+        pipeline.all(semanticHtml, "openGraph"),
+        readability,
         "extractus",
       ),
     }),

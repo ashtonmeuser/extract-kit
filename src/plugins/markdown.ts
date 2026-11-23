@@ -1,14 +1,15 @@
 import type {
   ConfigurablePlugin,
   MarkdownExtraction,
+  Plugin,
   PluginContext,
 } from "../index.ts";
 
 async function toMarkdown(
   context: PluginContext,
-  method: string,
+  source: string | Plugin,
 ): Promise<MarkdownExtraction[]> {
-  const sources = (await context.extract(method)).filter(
+  const sources = (await context.extract(source)).filter(
     (result) => result.kind === "html",
   );
   if (!sources.length) return [];
@@ -29,7 +30,7 @@ async function toMarkdown(
 
 export const markdown: ConfigurablePlugin<{
   name?: string;
-  source?: string;
+  source?: string | Plugin;
 }> = {
   name: "markdown",
   execute: (context) => toMarkdown(context, "semanticHtml"),
