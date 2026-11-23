@@ -11,22 +11,20 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "dependencies": {
+  "devDependencies": {
     "@extractus/article-extractor": "^8.1.0",
     "@mozilla/readability": "^0.6.0",
-    "defuddle": "^0.19.13",
-    "microformats-parser": "^2.0.6",
-    "sanitize-html": "^2.18.2",
-    "turndown": "^7.2.5"
-  },
-  "devDependencies": {
     "@types/node": "^25.9.9",
     "@types/sanitize-html": "^2.16.2",
     "@types/turndown": "^5.0.6",
     "@vitest/coverage-v8": "^5.1.1",
+    "defuddle": "^0.19.13",
     "jsdom": "^31.0.1",
+    "microformats-parser": "^2.0.6",
     "prettier": "^3.10.1",
+    "sanitize-html": "^2.18.2",
     "tsdown": "^0.23.7",
+    "turndown": "^7.2.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.1"
   },

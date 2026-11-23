@@ -7,26 +7,13 @@ settings:
 importers:
 
   .:
-    dependencies:
+    devDependencies:
       '@extractus/article-extractor':
         specifier: ^8.1.0
         version: 8.1.0
       '@mozilla/readability':
         specifier: ^0.6.0
         version: 0.6.0
-      defuddle:
-        specifier: ^0.19.13
-        version: 0.19.13
-      microformats-parser:
-        specifier: ^2.0.6
-        version: 2.0.6
-      sanitize-html:
-        specifier: ^2.18.2
-        version: 2.18.2
-      turndown:
-        specifier: ^7.2.5
-        version: 7.2.5
-    devDependencies:
       '@types/node':
         specifier: ^25.9.9
         version: 25.9.9
@@ -39,15 +26,27 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.1.1
         version: 5.1.1(vitest@5.1.1)
+      defuddle:
+        specifier: ^0.19.13
+        version: 0.19.13
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
+      microformats-parser:
+        specifier: ^2.0.6
+        version: 2.0.6
       prettier:
         specifier: ^3.10.1
         version: 3.10.1
+      sanitize-html:
+        specifier: ^2.18.2
+        version: 2.18.2
       tsdown:
         specifier: ^0.23.7
         version: 0.23.7(typescript@5.9.3)
+      turndown:
+        specifier: ^7.2.5
+        version: 7.2.5
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
