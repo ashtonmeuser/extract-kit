@@ -12,7 +12,7 @@ test("Microformats returns structured entries with nested authors and resolved l
           <span class="p-author h-card"><span class="p-name">Pat</span></span>
         </article>`,
   );
-  const [result] = await kit.extract("microformats");
+  const [result] = await kit.extract(microformats);
   expect(result.kind).toBe("json");
   expect(result.content).toStrictEqual({
     rels: {},
@@ -31,8 +31,6 @@ test("Microformats returns structured entries with nested authors and resolved l
     ],
   });
   expect(
-    await create([microformats], "<p>Plain content</p>").extract(
-      "microformats",
-    ),
+    await create([microformats], "<p>Plain content</p>").extract(microformats),
   ).toStrictEqual([]);
 });

@@ -5,10 +5,10 @@ import { createKit as create } from "../fixtures.ts";
 test("sanitizedHtml removes scripts and skips empty pages", async () => {
   const html = "<script>hidden()</script><p>Visible.</p>";
   const kit = create([sanitizedHtml], html);
-  expect(await kit.extract("sanitizedHtml")).toStrictEqual([
+  expect(await kit.extract(sanitizedHtml)).toStrictEqual([
     { kind: "html", content: "<p>Visible.</p>" },
   ]);
-  expect(await create([sanitizedHtml]).extract("sanitizedHtml")).toStrictEqual(
+  expect(await create([sanitizedHtml]).extract(sanitizedHtml)).toStrictEqual(
     [],
   );
 });
@@ -20,7 +20,7 @@ test("sanitizing preserves preformatted whitespace and still removes scripts", a
     pre.replace("</code>", "<script>bad()</script></code>") +
       "<p>After   pre</p>",
   );
-  expect(await kit.extract("sanitizedHtml")).toStrictEqual([
+  expect(await kit.extract(sanitizedHtml)).toStrictEqual([
     { kind: "html", content: pre + "<p>After pre</p>" },
   ]);
 });

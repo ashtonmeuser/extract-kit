@@ -28,7 +28,7 @@ test("Markdown converts semantic HTML or a configured source", async () => {
     ],
     html,
   );
-  expect(await kit.extract("markdown")).toStrictEqual([
+  expect(await kit.extract(markdown)).toStrictEqual([
     { kind: "markdown", content: "# Observatory\n\n-   [Visit](/visit)" },
   ]);
   expect(await kit.extract("tourMarkdown")).toStrictEqual([
@@ -37,7 +37,7 @@ test("Markdown converts semantic HTML or a configured source", async () => {
   ]);
   expect(
     await create([markdown, semanticHtml], "<p>No landmark</p>").extract(
-      "markdown",
+      markdown,
     ),
   ).toStrictEqual([]);
 });
@@ -47,7 +47,7 @@ test("article Markdown preserves indentation in fenced code", async () => {
     [semanticHtml, markdown],
     "<main><pre><code>a\n  b</code></pre></main>",
   );
-  expect(await kit.extract("markdown")).toStrictEqual([
+  expect(await kit.extract(markdown)).toStrictEqual([
     { kind: "markdown", content: "```\na\n  b\n```" },
   ]);
 });

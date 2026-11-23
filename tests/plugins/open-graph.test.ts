@@ -10,7 +10,7 @@ test("Open Graph returns the caption, metadata and image as distinct results", a
         <meta property="og:title" content="Observatory"><meta name="og:site_name" content="Observatory">
         <meta property="og:type" content="article"><meta property="og:image" content="https://example.com/observatory.jpg">`,
   );
-  expect(await kit.extract("openGraph")).toStrictEqual([
+  expect(await kit.extract(openGraph)).toStrictEqual([
     { kind: "text", content: "The observatory opens at noon." },
     {
       kind: "json",
@@ -30,22 +30,22 @@ test("Open Graph can return metadata or an image without a description", async (
     '<meta property="og:image" content="https://example.com/tour.jpg">';
   const metadata = { kind: "json", content: { title: "Observatory" } };
   const photo = { kind: "image-url", content: "https://example.com/tour.jpg" };
-  expect(await create([openGraph], title).extract("openGraph")).toStrictEqual([
+  expect(await create([openGraph], title).extract(openGraph)).toStrictEqual([
     metadata,
   ]);
-  expect(await create([openGraph], image).extract("openGraph")).toStrictEqual([
+  expect(await create([openGraph], image).extract(openGraph)).toStrictEqual([
     photo,
   ]);
   expect(
-    await create([openGraph], title + image).extract("openGraph"),
+    await create([openGraph], title + image).extract(openGraph),
   ).toStrictEqual([metadata, photo]);
 });
 
 test("openGraph returns no results without matching metadata", async () => {
-  expect(await create([openGraph]).extract("openGraph")).toStrictEqual([]);
+  expect(await create([openGraph]).extract(openGraph)).toStrictEqual([]);
   const blank = create(
     [openGraph],
     '<meta property="og:description" content="   ">',
   );
-  expect(await blank.extract("openGraph")).toStrictEqual([]);
+  expect(await blank.extract(openGraph)).toStrictEqual([]);
 });

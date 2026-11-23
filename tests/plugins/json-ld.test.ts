@@ -9,7 +9,7 @@ test("JSON-LD returns each valid script as a parsed root, including arrays and u
     .map((text) => `<script type="application/ld+json">${text}</script>`)
     .join("");
   const kit = create([jsonLd], html);
-  expect((await kit.extract("jsonLd")).map((r) => r.content)).toStrictEqual([
+  expect((await kit.extract(jsonLd)).map((r) => r.content)).toStrictEqual([
     org,
     list,
   ]);
@@ -26,11 +26,11 @@ test("JSON-LD reads scripts without serializing the page", async () => {
       throw new Error("unexpected serialization");
     },
   });
-  expect(await kit.extract("jsonLd")).toStrictEqual([
+  expect(await kit.extract(jsonLd)).toStrictEqual([
     { kind: "json", content: value },
   ]);
 });
 
 test("jsonLd returns no results without matching metadata", async () => {
-  expect(await create([jsonLd]).extract("jsonLd")).toStrictEqual([]);
+  expect(await create([jsonLd]).extract(jsonLd)).toStrictEqual([]);
 });

@@ -22,7 +22,7 @@ export async function expectSanitizedArticle(plugin: Plugin) {
         <script>tracking()</script></article></body></html>`;
   const kit = createKit([plugin], html);
 
-  const results = await kit.extract(plugin.name);
+  const results = await kit.extract(plugin);
   expect(results[0]?.kind).toBe("html");
   expect(results[0].content).toContain(paragraph);
   expect(results[0].content).not.toMatch(/tracking\(\)/);

@@ -22,7 +22,7 @@ test("Extractus returns no results for missing markup or a page without a readab
     "<html><head><title>Observatory</title></head><body><p>A short caption.</p></body></html>",
   );
   for (const kit of [empty, caption]) {
-    expect(await kit.extract("extractus")).toStrictEqual([]);
+    expect(await kit.extract(extractus)).toStrictEqual([]);
   }
 });
 
@@ -36,7 +36,7 @@ test("Extractus returns article HTML and metadata when there is no image", async
         <body><article><p>${paragraph.repeat(10)}</p></article></body></html>`,
   );
 
-  const results = await kit.extract("extractus");
+  const results = await kit.extract(extractus);
   expect(results.map((result) => result.kind)).toStrictEqual(["html", "json"]);
   expect(results[0].kind).toBe("html");
   expect(results[0].content).toMatch(/offers tours of the main telescope/);

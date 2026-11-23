@@ -5,7 +5,7 @@ export type * from "./extraction.ts";
 export interface PluginContext {
   readonly document: Document;
   readonly url: string;
-  extract(method: string): Promise<readonly Extraction[]>;
+  extract(target: string | Plugin): Promise<readonly Extraction[]>;
 }
 
 export interface Plugin {
@@ -44,18 +44,21 @@ export class ExtractKit implements PluginContext {
     }
   }
 
-  extract(method: string) {
-    return this.#execute(method, []);
+  extract(target: string | Plugin) {
+    return this.#execute(target, []);
   }
 
   async #execute(
-    method: string,
+    target: string | Plugin,
     parents: readonly string[],
   ): Promise<readonly Extraction[]> {
-    const plugin = this.#plugins.get(method);
-    if (!plugin) throw new Error(`Unknown extraction method: ${method}`);
-    const path = [...parents, method];
-    if (parents.includes(method))
+    const name = typeof target === "string" ? target : target.name;
+    const plugin = this.#plugins.get(name);
+    if (typeof target !== "string" && target !== plugin)
+      throw new Error(`Unregistered plugin instance: ${name}`);
+    if (!plugin) throw new Error(`Unknown extraction method: ${name}`);
+    const path = [...parents, name];
+    if (parents.includes(name))
       throw new Error(`Plugin dependency cycle: ${path.join(" → ")}`);
 
     // Each invocation gets its own dependency path, including concurrent calls.

@@ -18,10 +18,10 @@ test("running a pipeline without a plan reports a configuration error", async ()
   const configuredWithoutPlan = pipeline.configure({ name: "incomplete" });
   const kit = createKit([pipeline, configuredWithoutPlan]);
 
-  await expect(kit.extract("pipeline")).rejects.toThrow(
+  await expect(kit.extract(pipeline)).rejects.toThrow(
     /Pipeline requires a plan/,
   );
-  await expect(kit.extract("incomplete")).rejects.toThrow(
+  await expect(kit.extract(configuredWithoutPlan)).rejects.toThrow(
     /Pipeline requires a plan/,
   );
 });

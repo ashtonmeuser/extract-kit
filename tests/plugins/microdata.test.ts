@@ -10,7 +10,7 @@ test("generic Microdata retains arbitrary properties, independent scopes, nested
       </div><meta id="extra" itemprop="jobTitle" content="Guide">
       <aside itemscope><span itemprop="tag">A</span><span itemprop="tag">B</span></aside>`;
   const kit = create([microdata], html);
-  const [person, other] = await kit.extract("microdata");
+  const [person, other] = await kit.extract(microdata);
   expect(person.content).toMatchObject({
     jobTitle: "Guide",
     sameAs: "https://example.com/pat",
@@ -27,7 +27,7 @@ test("an itemref can supply a nested item outside its parent scope", async () =>
     <aside id="byline" itemprop="author" itemscope><span itemprop="name">Pat</span></aside>
   `,
   );
-  expect(await kit.extract("microdata")).toEqual([
+  expect(await kit.extract(microdata)).toEqual([
     { kind: "json", content: { name: "Soup", author: { name: "Pat" } } },
   ]);
 });
@@ -43,7 +43,7 @@ test("Microdata resolves fetched HTML against its source URL", async () => {
     plugins: [microdata],
   });
   expect(parsed.baseURI).toBe(document.URL);
-  expect(await kit.extract("microdata")).toEqual([
+  expect(await kit.extract(microdata)).toEqual([
     { kind: "json", content: { url: "https://source.example/articles/tour" } },
   ]);
 });
@@ -56,7 +56,7 @@ test("Microdata preserves a malformed URL attribute when resolution fails", asyn
         <div itemscope><a itemprop="url" href="${malformedUrl}">Visit</a></div>`,
   );
 
-  const [result] = await kit.extract("microdata");
+  const [result] = await kit.extract(microdata);
   expect(result.content).toMatchObject({ url: malformedUrl });
 });
 
@@ -84,11 +84,11 @@ test("Microdata resolves links in detached documents using the page URL and base
       url: pageUrl,
       plugins: [microdata],
     });
-    const [result] = await kit.extract("microdata");
+    const [result] = await kit.extract(microdata);
     expect(result.content).toMatchObject({ url: expected });
   }
 });
 
 test("microdata returns no results without matching metadata", async () => {
-  expect(await create([microdata]).extract("microdata")).toStrictEqual([]);
+  expect(await create([microdata]).extract(microdata)).toStrictEqual([]);
 });

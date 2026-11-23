@@ -15,16 +15,14 @@ test("a named Defuddle configuration retains blocks the default removes", async 
         <p>${paragraph.repeat(6)}</p>
         <div><a href="/map">Map of the grounds</a> <a href="/tickets">Tickets</a> <a href="/hours">Hours</a></div>
         <p>${paragraph.repeat(6)}</p></article></body></html>`;
-  const kit = createKit(
-    [
-      defuddle,
-      defuddle.configure({ name: "defuddleAll", keepLowScoring: true }),
-    ],
-    html,
-  );
+  const defuddleAll = defuddle.configure({
+    name: "defuddleAll",
+    keepLowScoring: true,
+  });
+  const kit = createKit([defuddle, defuddleAll], html);
 
-  const [filtered] = await kit.extract("defuddle");
-  const [retained] = await kit.extract("defuddleAll");
+  const [filtered] = await kit.extract(defuddle);
+  const [retained] = await kit.extract(defuddleAll);
   expect(filtered.kind).toBe("html");
   expect(retained.kind).toBe("html");
   expect(filtered.content).not.toMatch(/Map of the grounds/);

@@ -1,6 +1,6 @@
 # extract-kit
 
-A browser toolkit for extracting structured data, metadata, and article content from a DOM document. Register the plugins you need and call them by name. Each call returns an array of typed results, or `[]` when the plugin finds nothing.
+A browser toolkit for extracting structured data, metadata, and article content from a DOM document. Register the plugins you need and call them by instance or name. Each call returns an array of typed results, or `[]` when the plugin finds nothing.
 
 ## Installation
 
@@ -17,7 +17,7 @@ import { ExtractKit } from "@ashtonmeuser/extract-kit";
 import { markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
 
 const kit = new ExtractKit({ document, plugins: [semanticHtml, markdown] });
-const results = await kit.extract(markdown.name);
+const results = await kit.extract(markdown);
 ```
 
 If the page has no unambiguous article or main region, this returns `[]`. For less structured pages, register `readability` and configure Markdown with `markdown.configure({ source: readability.name })`.
@@ -29,14 +29,14 @@ import { ExtractKit } from "@ashtonmeuser/extract-kit";
 import { jsonLd } from "@ashtonmeuser/extract-kit/plugins";
 
 const kit = new ExtractKit({ document, plugins: [jsonLd] });
-const results = await kit.extract(jsonLd.name);
+const results = await kit.extract(jsonLd);
 ```
 
 When parsing HTML fetched from another page, pass its final URL as `url` (for example, `new ExtractKit({ document, url: response.url, plugins })`) so plugins can resolve relative links against the source page.
 
 ## Results
 
-`ExtractKit.extract(name)` returns a `Promise<readonly Extraction[]>`. A plugin can return several kinds in one call. For example, `openGraph` can return a text description, JSON metadata, and an image URL. An empty array means the plugin found nothing. An unknown plugin name, a plugin dependency cycle, or a plugin error rejects the promise.
+`kit.extract(plugin)` and `kit.extract(name)` both return a `Promise<readonly Extraction[]>`. Pass the exact plugin object you registered, or use its name to look it up. A plugin can return several kinds in one call. For example, `openGraph` can return a text description, JSON metadata, and an image URL. An empty array means the plugin found nothing. The promise rejects for an unregistered instance or name, a dependency cycle, or a plugin error.
 
 Check each result’s `kind` to determine how to use its `content`.
 
@@ -69,7 +69,7 @@ Plugin | Extracts | Required Plugins | Source
 
 ### Configuring Plugins
 
-Call `configure(options)` before registering a plugin. A configured plugin uses the default name unless you pass a custom `name`. Use distinct names to register multiple configurations, then pass the registered name to `extract()`.
+Call `configure(options)` before registering a plugin. A configured plugin uses the default name unless you pass a custom `name`. Use distinct names to register multiple configurations. Keep the object returned by `configure()` to call that configuration by instance.
 
 - `defuddle` removes low-scoring nodes by default. Set `keepLowScoring: true` to keep them.
 - `markdown` uses `semanticHtml` by default. Set `source` to the name of another registered plugin that returns HTML.
@@ -78,18 +78,18 @@ Call `configure(options)` before registering a plugin. A configured plugin uses 
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
 import { defuddle, markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
 
+const articleSource = defuddle.configure({ keepLowScoring: true });
+const defuddleMarkdown = markdown.configure({
+  name: "defuddleMarkdown",
+  source: articleSource.name,
+});
 const kit = new ExtractKit({
   document,
-  plugins: [
-    semanticHtml,
-    markdown,
-    defuddle.configure({ keepLowScoring: true }),
-    markdown.configure({ name: "defuddleMarkdown", source: "defuddle" }),
-  ],
+  plugins: [semanticHtml, markdown, articleSource, defuddleMarkdown],
 });
 
-const pageMarkdown = await kit.extract("markdown");
-const articleMarkdown = await kit.extract("defuddleMarkdown");
+const pageMarkdown = await kit.extract(markdown);
+const articleMarkdown = await kit.extract(defuddleMarkdown);
 ```
 
 ### Using the Pipeline Plugin
@@ -115,12 +115,12 @@ const kit = new ExtractKit({
   document,
   plugins: [semanticHtml, openGraph, readability, myCustomPipeline],
 });
-const results = await kit.extract("myCustomPipeline");
+const results = await kit.extract(myCustomPipeline);
 ```
 
 ## Write a Plugin
 
-Give the plugin a unique name and an `execute(context)` function that returns an array of results. The `PluginContext` provides the document, its URL, and `context.extract(name)` to call other registered plugins. The function can be async.
+Give the plugin a unique name and an `execute(context)` function that returns an array of results. The `PluginContext` provides the document, its URL, and `context.extract()` to call another registered plugin by instance or name. The function can be async.
 
 ```ts
 import type { Plugin } from "@ashtonmeuser/extract-kit";
@@ -134,6 +134,6 @@ const pageTitle: Plugin = {
 };
 ```
 
-Add `pageTitle` to the `plugins` array, then call `await kit.extract("pageTitle")`.
+Add `pageTitle` to the `plugins` array, then call `await kit.extract(pageTitle)`.
 
 To accept configuration, use `ConfigurablePlugin<Options>` from `@ashtonmeuser/extract-kit` and include an optional `name` in your options type. Return a new `Plugin` from `configure(options)` with the selected name. Its `execute` method can close over the options.
