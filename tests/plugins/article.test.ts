@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { parseHTML } from "linkedom";
-import { installDOMParser } from "../fixtures.ts";
+import { test } from "vitest";
+import { createKit, url } from "../fixtures.ts";
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
 import {
   defuddle,
@@ -9,9 +8,7 @@ import {
   readability,
 } from "@ashtonmeuser/extract-kit/plugins";
 
-test("article plugins return sanitized HTML and preserve the title as metadata", async (t) => {
-  installDOMParser(t);
-
+test("article plugins return sanitized HTML and preserve the title as metadata", async () => {
   const title = "Visiting the observatory";
   const image = "https://example.com/observatory.jpg";
   const paragraph =
@@ -28,12 +25,7 @@ test("article plugins return sanitized HTML and preserve the title as metadata",
   ];
 
   for (const plugin of articlePlugins) {
-    const { document } = parseHTML(html);
-    const kit = new ExtractKit({
-      document,
-      url: "https://example.com/observatory",
-      plugins: [plugin],
-    });
+    const kit = createKit([plugin], html);
 
     const results = await kit.extract(plugin.name);
     assert.equal(results[0]?.kind, "html", plugin.name);
@@ -53,34 +45,30 @@ test("article plugins return sanitized HTML and preserve the title as metadata",
   }
 });
 
-test("Extractus returns no results for missing markup or a page without a readable article", async (t) => {
-  installDOMParser(t);
-  for (const html of [
-    "",
+test("Extractus returns no results for missing markup or a page without a readable article", async () => {
+  const empty = new ExtractKit({
+    document: document.implementation.createDocument(null, null),
+    url,
+    plugins: [extractus],
+  });
+  const caption = createKit(
+    [extractus],
     "<html><head><title>Observatory</title></head><body><p>A short caption.</p></body></html>",
-  ]) {
-    const { document } = parseHTML(html);
-    const kit = new ExtractKit({
-      document,
-      url: "https://example.com/observatory",
-      plugins: [extractus],
-    });
+  );
+  for (const kit of [empty, caption]) {
     assert.deepEqual(await kit.extract("extractus"), []);
   }
 });
 
-test("Extractus returns article HTML and metadata when there is no image", async (t) => {
-  installDOMParser(t);
+test("Extractus returns article HTML and metadata when there is no image", async () => {
   const paragraph =
     "The public observatory opens at noon and offers tours of the main telescope. ";
-  const { document } = parseHTML(`
+  const kit = createKit(
+    [extractus],
+    `
         <html><head><title>Observatory tours</title><meta name="author" content="Pat"></head>
-        <body><article><p>${paragraph.repeat(10)}</p></article></body></html>`);
-  const kit = new ExtractKit({
-    document,
-    url: "https://example.com/observatory",
-    plugins: [extractus],
-  });
+        <body><article><p>${paragraph.repeat(10)}</p></article></body></html>`,
+  );
 
   const results = await kit.extract("extractus");
   assert.deepEqual(
@@ -111,15 +99,13 @@ test("a named Defuddle configuration retains blocks the default removes", async 
         <p>${paragraph.repeat(6)}</p>
         <div><a href="/map">Map of the grounds</a> <a href="/tickets">Tickets</a> <a href="/hours">Hours</a></div>
         <p>${paragraph.repeat(6)}</p></article></body></html>`;
-  const { document } = parseHTML(html);
-  const kit = new ExtractKit({
-    document,
-    url: "https://example.com/observatory",
-    plugins: [
+  const kit = createKit(
+    [
       defuddle,
       defuddle.configure({ name: "defuddleAll", keepLowScoring: true }),
     ],
-  });
+    html,
+  );
 
   const [filtered] = await kit.extract("defuddle");
   const [retained] = await kit.extract("defuddleAll");

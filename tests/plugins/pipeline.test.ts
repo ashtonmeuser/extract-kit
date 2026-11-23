@@ -1,6 +1,6 @@
 import type { Plugin } from "@ashtonmeuser/extract-kit";
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { pipeline } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit } from "../fixtures.ts";
 

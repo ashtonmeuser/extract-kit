@@ -23,18 +23,19 @@
     "@types/node": "^25.9.9",
     "@types/sanitize-html": "^2.16.2",
     "@types/turndown": "^5.0.6",
-    "c8": "^12.0.0",
-    "linkedom": "0.18.12",
+    "@vitest/coverage-v8": "5.1.1",
+    "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
     "tsdown": "^0.23.7",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "^5.1.1"
   },
   "scripts": {
     "build": "tsdown",
     "format": "prettier --write \"**/*.{ts,json}\"",
     "pretest": "pnpm build",
-    "test": "tsc -p tests && node --test",
-    "test:coverage": "pnpm build --sourcemap && c8 node --test",
+    "test": "tsc && vitest run",
+    "test:coverage": "pnpm build --sourcemap && vitest run --coverage",
     "prepack": "pnpm build"
   },
   "license": "MIT",

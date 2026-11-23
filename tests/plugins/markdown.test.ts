@@ -1,12 +1,10 @@
 import type { Plugin } from "@ashtonmeuser/extract-kit";
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
-import { createKit as create, installDOMParser } from "../fixtures.ts";
+import { createKit as create } from "../fixtures.ts";
 
-test("Markdown converts semantic HTML or a configured source", async (t) => {
-  installDOMParser(t);
-
+test("Markdown converts semantic HTML or a configured source", async () => {
   const html = `
         <nav>Navigation</nav><main><h1>Observatory</h1>
         <ul><li><a href="/visit">Visit</a></li></ul></main>`;

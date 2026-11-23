@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { parseHTML } from "linkedom";
+import { test } from "vitest";
 import { ExtractKit, type Plugin } from "@ashtonmeuser/extract-kit";
 import { createKit as create, url } from "./fixtures.ts";
 
 test("a custom plugin can read the page title and the default document URL", async () => {
-  const { document } = parseHTML(
-    "<html><head><title>Observatory</title></head><body></body></html>",
-  );
-  Object.defineProperty(document, "URL", { value: url });
+  document.title = "Observatory";
   const pageTitle: Plugin = {
     name: "pageTitle",
     execute({ document, url: sourceUrl }) {
@@ -89,7 +85,7 @@ test("concurrent requests are independent and later calls see document edits", a
   const bodyText: Plugin = {
     name: "bodyText",
     execute: ({ document }) => [
-      { kind: "text", content: document.body.textContent },
+      { kind: "text", content: document.body.textContent ?? "" },
     ],
   };
   const both: Plugin = {
