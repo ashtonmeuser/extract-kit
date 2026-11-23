@@ -1,11 +1,11 @@
 {
-    "compilerOptions": {
-        "module": "Preserve",
-        "strict": true,
-        "target": "ES2022",
-        "noEmit": true,
-        "allowImportingTsExtensions": true,
-        "verbatimModuleSyntax": true
-    },
-    "include": ["src/**/*.ts"]
+  "compilerOptions": {
+    "module": "Preserve",
+    "strict": true,
+    "target": "ES2022",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src/**/*.ts"]
 }

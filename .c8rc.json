@@ -1,9 +1,9 @@
 {
-    "all": true,
-    "extension": [".ts"],
-    "exclude-after-remap": true,
-    "include": ["src/**/*.ts"],
-    "exclude": ["src/extraction.ts", "src/plugins/index.ts"],
-    "reporter": ["text", "html", "lcovonly"],
-    "reports-dir": "coverage"
+  "all": true,
+  "extension": [".ts"],
+  "exclude-after-remap": true,
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/extraction.ts", "src/plugins/index.ts"],
+  "reporter": ["text", "html", "lcovonly"],
+  "reports-dir": "coverage"
 }

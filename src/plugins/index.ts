@@ -1,3 +1,5 @@
+// Plugins load heavier dependencies lazily with `await import()` inside execute().
+// This lets bundlers drop those dependencies along with unused plugins.
 export { rawHtml } from "./raw-html.ts";
 export { sanitizedHtml } from "./sanitize-html.ts";
 export { jsonLd, microdata } from "./structured-data.ts";

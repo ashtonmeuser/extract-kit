@@ -6,12 +6,6 @@ A browser toolkit for extracting structured data, metadata, and article content 
 
 Configure the `@ashtonmeuser` scope to use `https://npm.pkg.github.com` and authenticate with a GitHub credential that can read the package. Then run `pnpm add @ashtonmeuser/extract-kit`.
 
-## Releases
-
-To build locally, use Node 24.11 or later in the 24.x series, matching CI. Run `pnpm install` and `pnpm test` to build the browser modules and declarations and run the tests.
-
-Set the version in `package.json`, commit it, and push the matching Git tag (for example, `v1.0.0`). GitHub Actions builds the package, runs the tests, and publishes it to GitHub Packages.
-
 ## Basic Use
 
 ```ts

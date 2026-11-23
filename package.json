@@ -1,54 +1,54 @@
 {
-    "name": "@ashtonmeuser/extract-kit",
-    "type": "module",
-    "author": "Ashton Meuser",
-    "version": "2.0.0",
-    "description": "A browser extraction toolkit with composable plugins",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/ashtonmeuser/extract-kit.git"
+  "name": "@ashtonmeuser/extract-kit",
+  "type": "module",
+  "author": "Ashton Meuser",
+  "version": "2.0.0",
+  "description": "A browser extraction toolkit with composable plugins",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ashtonmeuser/extract-kit.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@extractus/article-extractor": "^8.1.0",
+    "@mozilla/readability": "^0.6.0",
+    "defuddle": "^0.19.13",
+    "microformats-parser": "^2.0.6",
+    "sanitize-html": "^2.18.2",
+    "turndown": "^7.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.9",
+    "@types/sanitize-html": "^2.16.2",
+    "@types/turndown": "^5.0.6",
+    "c8": "^12.0.0",
+    "linkedom": "0.18.12",
+    "prettier": "^3.10.1",
+    "tsdown": "^0.23.7",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "format": "prettier --write \"**/*.{ts,json}\"",
+    "pretest": "pnpm build",
+    "test": "tsc -p tests && node --test",
+    "test:coverage": "pnpm build --sourcemap && c8 node --test",
+    "prepack": "pnpm build"
+  },
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
-    "publishConfig": {
-        "registry": "https://npm.pkg.github.com"
-    },
-    "dependencies": {
-        "@extractus/article-extractor": "^8.1.0",
-        "@mozilla/readability": "^0.6.0",
-        "defuddle": "^0.19.13",
-        "microformats-parser": "^2.0.6",
-        "sanitize-html": "^2.18.2",
-        "turndown": "^7.2.5"
-    },
-    "devDependencies": {
-        "@types/node": "^25.9.9",
-        "@types/sanitize-html": "^2.16.2",
-        "@types/turndown": "^5.0.6",
-        "c8": "^12.0.0",
-        "linkedom": "0.18.12",
-        "prettier": "^3.10.1",
-        "tsdown": "^0.23.7",
-        "typescript": "5.9.3"
-    },
-    "scripts": {
-        "build": "tsdown",
-        "format": "prettier --write \"**/*.ts\"",
-        "pretest": "pnpm build",
-        "test": "tsc -p tests && node --test",
-        "test:coverage": "pnpm build --sourcemap && c8 node --test",
-        "prepack": "pnpm build"
-    },
-    "license": "MIT",
-    "exports": {
-        ".": {
-            "types": "./dist/index.d.ts",
-            "import": "./dist/index.js"
-        },
-        "./plugins": {
-            "types": "./dist/plugins/index.d.ts",
-            "import": "./dist/plugins/index.js"
-        }
-    },
-    "files": [
-        "dist"
-    ]
+    "./plugins": {
+      "types": "./dist/plugins/index.d.ts",
+      "import": "./dist/plugins/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
 }
