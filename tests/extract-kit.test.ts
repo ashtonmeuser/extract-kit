@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import { test } from "vitest";
+import { expect, test } from "vitest";
 import { ExtractKit, type Plugin } from "@ashtonmeuser/extract-kit";
 import { createKit as create, url } from "./fixtures.ts";
 
@@ -8,14 +7,14 @@ test("a custom plugin can read the page title and the default document URL", asy
   const pageTitle: Plugin = {
     name: "pageTitle",
     execute({ document, url: sourceUrl }) {
-      assert.equal(sourceUrl, url);
+      expect(sourceUrl).toBe(url);
       const title = document.title.trim();
       return title ? [{ kind: "text", content: title }] : [];
     },
   };
 
   const kit = new ExtractKit({ document, plugins: [pageTitle] });
-  assert.deepEqual(await kit.extract("pageTitle"), [
+  expect(await kit.extract("pageTitle")).toStrictEqual([
     { kind: "text", content: "Observatory" },
   ]);
 });
@@ -32,18 +31,18 @@ test("a plugin chooses which dependency results to expose", async () => {
   const last: Plugin = {
     name: "last",
     async execute(context) {
-      assert.equal(context.document, kit.document);
-      assert.equal(context.url, url);
+      expect(context.document).toBe(kit.document);
+      expect(context.url).toBe(url);
       calls.push("last");
       return (await context.extract("values")).slice(1);
     },
   };
   const kit = create([last, values]);
-  assert.deepEqual(await kit.extract("last"), [
+  expect(await kit.extract("last")).toStrictEqual([
     { kind: "text", content: "second" },
   ]);
-  assert.deepEqual(await kit.extract("values"), values.execute());
-  assert.deepEqual(calls, ["last"]);
+  expect(await kit.extract("values")).toStrictEqual(values.execute());
+  expect(calls).toStrictEqual(["last"]);
 });
 
 test("reports missing methods, duplicate names, cycles and actual plugin failures", async () => {
@@ -52,22 +51,21 @@ test("reports missing methods, duplicate names, cycles and actual plugin failure
     execute: (context) => context.extract(next),
   });
   const a = delegates("a", "b");
-  assert.throws(() => create([a, a]), /Duplicate plugin: a/);
-  await assert.rejects(
-    create([]).extract("all"),
+  expect(() => create([a, a])).toThrow(/Duplicate plugin: a/);
+  await expect(create([]).extract("all")).rejects.toThrow(
     /Unknown extraction method: all/,
   );
-  await assert.rejects(
-    create([a]).extract("a"),
+  await expect(create([a]).extract("a")).rejects.toThrow(
     /Unknown extraction method: b/,
   );
-  await assert.rejects(
-    create([a, delegates("b", "a")]).extract("a"),
+  await expect(create([a, delegates("b", "a")]).extract("a")).rejects.toThrow(
     /a → b → a/,
   );
-  await assert.rejects(create([delegates("a", "a")]).extract("a"), /a → a/);
+  await expect(create([delegates("a", "a")]).extract("a")).rejects.toThrow(
+    /a → a/,
+  );
   const error = new Error("parser failure");
-  await assert.rejects(
+  await expect(
     create([
       a,
       {
@@ -77,8 +75,7 @@ test("reports missing methods, duplicate names, cycles and actual plugin failure
         },
       },
     ]).extract("a"),
-    (e) => e === error,
-  );
+  ).rejects.toBe(error);
 });
 
 test("concurrent requests are independent and later calls see document edits", async () => {
@@ -100,10 +97,10 @@ test("concurrent requests are independent and later calls see document edits", a
   };
   const kit = create([both, bodyText], "before");
   const [a, b] = await Promise.all([kit.extract("both"), kit.extract("both")]);
-  assert.deepEqual(a, b);
-  assert.deepEqual(a, Array(2).fill({ kind: "text", content: "before" }));
+  expect(a).toStrictEqual(b);
+  expect(a).toStrictEqual(Array(2).fill({ kind: "text", content: "before" }));
   kit.document.body.textContent = "after";
-  assert.deepEqual((await kit.extract("both"))[0], {
+  expect((await kit.extract("both"))[0]).toStrictEqual({
     kind: "text",
     content: "after",
   });

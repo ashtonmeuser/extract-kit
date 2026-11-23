@@ -1,6 +1,5 @@
 import type { Plugin } from "@ashtonmeuser/extract-kit";
-import assert from "node:assert/strict";
-import { test } from "vitest";
+import { expect, test } from "vitest";
 import { markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit as create } from "../fixtures.ts";
 
@@ -29,17 +28,26 @@ test("Markdown converts semantic HTML or a configured source", async () => {
     ],
     html,
   );
-  assert.deepEqual(await kit.extract("markdown"), [
+  expect(await kit.extract("markdown")).toStrictEqual([
     { kind: "markdown", content: "# Observatory\n\n-   [Visit](/visit)" },
   ]);
-  assert.deepEqual(await kit.extract("tourMarkdown"), [
+  expect(await kit.extract("tourMarkdown")).toStrictEqual([
     { kind: "markdown", content: "**Tour**" },
     { kind: "markdown", content: "Open at noon" },
   ]);
-  assert.deepEqual(
+  expect(
     await create([markdown, semanticHtml], "<p>No landmark</p>").extract(
       "markdown",
     ),
-    [],
+  ).toStrictEqual([]);
+});
+
+test("article Markdown preserves indentation in fenced code", async () => {
+  const kit = create(
+    [semanticHtml, markdown],
+    "<main><pre><code>a\n  b</code></pre></main>",
   );
+  expect(await kit.extract("markdown")).toStrictEqual([
+    { kind: "markdown", content: "```\na\n  b\n```" },
+  ]);
 });

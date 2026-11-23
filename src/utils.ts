@@ -4,19 +4,31 @@ export function sanitizeHtml(
   html: string | null | undefined,
 ): string | undefined {
   if (!html) return;
-  let content = sanitizeHtmlLib(html, {
+  const sanitized = sanitizeHtmlLib(html, {
     allowedTags: [...sanitizeHtmlLib.defaults.allowedTags, "img", "picture"],
     allowedAttributes: {
       a: ["href", "name"],
       img: ["src", "srcset", "alt", "title"],
     },
-    textFilter: (text) => text.replace(/\s+/g, " "),
   });
+  // The sanitizer emits bare <pre> tags. Preserve their entire sanitized
+  // subtree, including whitespace inside nested code and inline elements.
+  let preDepth = 0;
+  const content = sanitized.split(/(<\/?pre>)/).map((part) => {
+    if (part === "<pre>") preDepth++;
+    else if (part === "</pre>") preDepth--;
+    else if (!preDepth) return compactHtml(part);
+    return part;
+  });
+  return content.join("").trim() || undefined;
+}
+
+function compactHtml(content: string) {
   // Removing empty children can leave their parent empty too.
   let previous;
   do {
     previous = content;
     content = content.replaceAll(/<(\w+)>\s*<\/\1>/g, " ");
   } while (content !== previous);
-  return content.replace(/\s+/g, " ").trim() || undefined;
+  return content.replace(/\s+/g, " ");
 }

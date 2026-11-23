@@ -56,10 +56,28 @@ const valueAttributes: Readonly<Record<string, string>> = {
   time: "datetime",
 };
 
+function microdataBase(document: Document, pageUrl: string) {
+  try {
+    // Opaque URLs such as about:blank cannot resolve relative paths.
+    new URL(".", document.baseURI);
+    return document.baseURI;
+  } catch {
+    const href = document.querySelector("base[href]")?.getAttribute("href");
+    if (href) {
+      try {
+        return new URL(href, pageUrl).href;
+      } catch {
+        // Ignore an invalid base element.
+      }
+    }
+    return pageUrl;
+  }
+}
+
 export const microdata: Plugin = {
   name: "microdata",
   execute({ document, url }) {
-    const base = document.baseURI || url;
+    const base = microdataBase(document, url);
     function read(scope: Element, ancestors: Set<Element>) {
       const item: Record<string, unknown> = Object.create(null);
       if (scope.hasAttribute("itemtype"))

@@ -14,13 +14,20 @@ export const openGraph: Plugin = {
     }
 
     const description = property("description");
-    if (!description) return [];
-    const results: Extraction[] = [{ kind: "text", content: description }];
+    const results: Extraction[] = [];
+    if (description) results.push({ kind: "text", content: description });
     const title = property("title"),
       siteName = property("site_name"),
       type = property("type");
     if (title || siteName || type)
-      results.push({ kind: "json", content: { title, siteName, type } });
+      results.push({
+        kind: "json",
+        content: {
+          ...(title && { title }),
+          ...(siteName && { siteName }),
+          ...(type && { type }),
+        },
+      });
     const image = property("image");
     if (image) results.push({ kind: "image-url", content: image });
     return results;

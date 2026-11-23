@@ -1,10 +1,9 @@
-import assert from "node:assert/strict";
-import { expectTypeOf, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import * as builtins from "@ashtonmeuser/extract-kit/plugins";
 import type { PipelineStep } from "@ashtonmeuser/extract-kit/plugins";
 
 test("the plugins entry point exposes all built-in plugins", () => {
-  assert.deepEqual(Object.keys(builtins).sort(), [
+  expect(Object.keys(builtins).sort()).toStrictEqual([
     "defuddle",
     "extractus",
     "jsonLd",
@@ -19,14 +18,13 @@ test("the plugins entry point exposes all built-in plugins", () => {
     "semanticHtml",
   ]);
   for (const [name, plugin] of Object.entries(builtins)) {
-    assert.equal(plugin.name, name);
-    assert.equal(typeof plugin.execute, "function");
+    expect(plugin.name).toBe(name);
+    expect(typeof plugin.execute).toBe("function");
   }
 
-  assert.throws(
-    () => import.meta.resolve("@ashtonmeuser/extract-kit/plugins/readability"),
-    { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" },
-  );
+  expect(() =>
+    import.meta.resolve("@ashtonmeuser/extract-kit/plugins/readability"),
+  ).toThrow(expect.objectContaining({ code: "ERR_PACKAGE_PATH_NOT_EXPORTED" }));
 });
 
 test("the plugins entry point exports the pipeline plan type", () => {

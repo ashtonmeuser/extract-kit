@@ -1,6 +1,5 @@
 import type { Plugin } from "@ashtonmeuser/extract-kit";
-import assert from "node:assert/strict";
-import { test } from "vitest";
+import { expect, test } from "vitest";
 import { pipeline } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit } from "../fixtures.ts";
 
@@ -19,8 +18,12 @@ test("running a pipeline without a plan reports a configuration error", async ()
   const configuredWithoutPlan = pipeline.configure({ name: "incomplete" });
   const kit = createKit([pipeline, configuredWithoutPlan]);
 
-  await assert.rejects(kit.extract("pipeline"), /Pipeline requires a plan/);
-  await assert.rejects(kit.extract("incomplete"), /Pipeline requires a plan/);
+  await expect(kit.extract("pipeline")).rejects.toThrow(
+    /Pipeline requires a plan/,
+  );
+  await expect(kit.extract("incomplete")).rejects.toThrow(
+    /Pipeline requires a plan/,
+  );
 });
 
 test("a configured pipeline keeps the default name unless renamed", async () => {
@@ -29,7 +32,7 @@ test("a configured pipeline keeps the default name unless renamed", async () => 
     pipeline.configure({ plan: "article" }),
   ]);
 
-  assert.deepEqual(await kit.extract("pipeline"), [
+  expect(await kit.extract("pipeline")).toStrictEqual([
     { kind: "text", content: "Article" },
   ]);
 });
@@ -52,11 +55,11 @@ test("first skips an empty group and returns the full first nonempty batch", asy
   ]);
 
   const results = await kit.extract("bestArticle");
-  assert.deepEqual(
-    results.map((result) => result.content),
-    ["Title", "Full article"],
-  );
-  assert.deepEqual(calls, ["semanticHtml", "openGraph", "readability"]);
+  expect(results.map((result) => result.content)).toStrictEqual([
+    "Title",
+    "Full article",
+  ]);
+  expect(calls).toStrictEqual(["semanticHtml", "openGraph", "readability"]);
 });
 
 test("first accepts an all group with a mix of empty and nonempty results", async () => {
@@ -75,11 +78,11 @@ test("first accepts an all group with a mix of empty and nonempty results", asyn
   ]);
 
   const results = await kit.extract("pipeline");
-  assert.deepEqual(
-    results.map((result) => result.content),
-    ["Article", "Image"],
-  );
-  assert.deepEqual(calls, ["article", "metadata", "image"]);
+  expect(results.map((result) => result.content)).toStrictEqual([
+    "Article",
+    "Image",
+  ]);
+  expect(calls).toStrictEqual(["article", "metadata", "image"]);
 });
 
 test("all combines results in order even when a nested first group is empty", async () => {
@@ -99,19 +102,17 @@ test("all combines results in order even when a nested first group is empty", as
   ]);
 
   const results = await kit.extract("pageMetadata");
-  assert.deepEqual(
-    results.map((result) => result.content),
-    ["Title", "Author", "Summary"],
-  );
-  assert.deepEqual(calls, ["jsonLd", "microdata", "openGraph"]);
+  expect(results.map((result) => result.content)).toStrictEqual([
+    "Title",
+    "Author",
+    "Summary",
+  ]);
+  expect(calls).toStrictEqual(["jsonLd", "microdata", "openGraph"]);
 
   calls.length = 0;
   const metadata = await kit.extract("structuredMetadata");
-  assert.deepEqual(
-    metadata.map((result) => result.content),
-    ["Summary"],
-  );
-  assert.deepEqual(calls, ["jsonLd", "openGraph"]);
+  expect(metadata.map((result) => result.content)).toStrictEqual(["Summary"]);
+  expect(calls).toStrictEqual(["jsonLd", "openGraph"]);
 });
 
 test("a pipeline propagates plugin failures and dependency cycles", async () => {
@@ -135,9 +136,8 @@ test("a pipeline propagates plugin failures and dependency cycles", async () => 
     }),
   ]);
 
-  await assert.rejects(kit.extract("fails"), (error) => error === failure);
-  await assert.rejects(
-    kit.extract("first"),
+  await expect(kit.extract("fails")).rejects.toBe(failure);
+  await expect(kit.extract("first")).rejects.toThrow(
     /Plugin dependency cycle: first → second → first/,
   );
 });
