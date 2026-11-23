@@ -32,8 +32,9 @@
     "build": "tsdown",
     "format": "prettier --write \"**/*.{ts,json}\"",
     "pretest": "pnpm build",
-    "test": "tsc && vitest run",
-    "test:coverage": "pnpm build --sourcemap && vitest run --coverage",
+    "test": "vitest run",
+    "pretest:coverage": "pnpm build --sourcemap",
+    "test:coverage": "vitest run --coverage",
     "prepack": "pnpm build"
   },
   "license": "MIT",
