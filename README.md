@@ -10,7 +10,7 @@ npm install @ashtonmeuser/extract-kit
 
 ## Quick start
 
-To extract the main article as Markdown, register the HTML source and the Markdown converter. This example runs on a page containing `<main><h1>Observatory</h1><p>Open at noon.</p></main>`.
+To extract the main article as Markdown, register the HTML source and the Markdown converter.
 
 ```ts
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
@@ -18,22 +18,21 @@ import { markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
 
 const kit = new ExtractKit({ document, plugins: [semanticHtml, markdown] });
 const results = await kit.extract(markdown.name);
-// [{ kind: "markdown", content: "# Observatory\n\nOpen at noon." }]
 ```
 
 If the page has no unambiguous article or main region, this returns `[]`. For less structured pages, register `readability` and configure Markdown with `markdown.configure({ source: readability.name })`.
 
-To read structured data, register the corresponding plugins and choose one by name.
+To read JSON-LD, register the `jsonLd` plugin.
 
 ```ts
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
-import { jsonLd, microdata } from "@ashtonmeuser/extract-kit/plugins";
+import { jsonLd } from "@ashtonmeuser/extract-kit/plugins";
 
-const kit = new ExtractKit({ document, plugins: [jsonLd, microdata] });
-for (const result of await kit.extract(jsonLd.name)) {
-  console.log(result.content);
-}
+const kit = new ExtractKit({ document, plugins: [jsonLd] });
+const results = await kit.extract(jsonLd.name);
 ```
+
+When parsing HTML fetched from another page, pass its final URL as `url` (for example, `new ExtractKit({ document, url: response.url, plugins })`) so plugins can resolve relative links against the source page.
 
 ## Results
 
