@@ -57,21 +57,14 @@ const valueAttributes: Readonly<Record<string, string>> = {
 };
 
 function microdataBase(document: Document, pageUrl: string) {
-  try {
-    // Opaque URLs such as about:blank cannot resolve relative paths.
-    new URL(".", document.baseURI);
-    return document.baseURI;
-  } catch {
-    const href = document.querySelector("base[href]")?.getAttribute("href");
-    if (href) {
-      try {
-        return new URL(href, pageUrl).href;
-      } catch {
-        // Ignore an invalid base element.
-      }
+  for (const base of document.querySelectorAll("base[href]")) {
+    try {
+      return new URL(base.getAttribute("href")!, pageUrl).href;
+    } catch {
+      // Skip malformed base URLs.
     }
-    return pageUrl;
   }
+  return pageUrl;
 }
 
 export const microdata: Plugin = {
@@ -108,12 +101,10 @@ export const microdata: Plugin = {
       }
       return item;
     }
-    return Array.from(document.querySelectorAll("[itemscope]"))
-      .filter(
-        (el) =>
-          !el.hasAttribute("itemprop") ||
-          !el.parentElement?.closest("[itemscope]"),
-      )
-      .map((el) => ({ kind: "json", content: read(el, new Set()) }));
+    const roots = document.querySelectorAll("[itemscope]:not([itemprop])");
+    return Array.from(roots, (el) => ({
+      kind: "json",
+      content: read(el, new Set()),
+    }));
   },
 };

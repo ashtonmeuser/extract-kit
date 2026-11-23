@@ -19,6 +19,35 @@ test("generic Microdata retains arbitrary properties, independent scopes, nested
   expect(other.content).toMatchObject({ tag: ["A", "B"] });
 });
 
+test("an itemref can supply a nested item outside its parent scope", async () => {
+  const kit = create(
+    [microdata],
+    `
+    <article itemscope itemref="byline"><span itemprop="name">Soup</span></article>
+    <aside id="byline" itemprop="author" itemscope><span itemprop="name">Pat</span></aside>
+  `,
+  );
+  expect(await kit.extract("microdata")).toEqual([
+    { kind: "json", content: { name: "Soup", author: { name: "Pat" } } },
+  ]);
+});
+
+test("Microdata resolves fetched HTML against its source URL", async () => {
+  const parsed = new DOMParser().parseFromString(
+    '<div itemscope><a itemprop="url" href="tour">Tour</a></div>',
+    "text/html",
+  );
+  const kit = new ExtractKit({
+    document: parsed,
+    url: "https://source.example/articles/page",
+    plugins: [microdata],
+  });
+  expect(parsed.baseURI).toBe(document.URL);
+  expect(await kit.extract("microdata")).toEqual([
+    { kind: "json", content: { url: "https://source.example/articles/tour" } },
+  ]);
+});
+
 test("Microdata preserves a malformed URL attribute when resolution fails", async () => {
   const malformedUrl = "https://[invalid";
   const kit = create(
@@ -41,6 +70,10 @@ test("Microdata resolves links in detached documents using the page URL and base
       "https://other.example/visit/tour",
     ],
     ['<base href="https://[invalid">', "https://example.com/articles/tour"],
+    [
+      '<base href="https://[invalid"><base href="../first/"><base href="../second/">',
+      "https://example.com/first/tour",
+    ],
   ]) {
     const detached = document.implementation.createHTMLDocument();
     detached.head.innerHTML = base;

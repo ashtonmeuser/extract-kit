@@ -1,6 +1,7 @@
 import type { Plugin } from "../index.ts";
 
-const excluded = "aside, nav, footer, [hidden], [aria-hidden='true']";
+const hidden = "[hidden], [aria-hidden='true' i]";
+const excluded = `aside, nav, footer, ${hidden}`;
 
 export const semanticHtml: Plugin = {
   name: "semanticHtml",
@@ -21,7 +22,10 @@ export const semanticHtml: Plugin = {
     if (!region) return [];
 
     const { sanitizeHtml } = await import("../utils.ts");
-    const content = sanitizeHtml(region.outerHTML);
+    const visibleRegion = region.cloneNode(true) as Element;
+    for (const element of visibleRegion.querySelectorAll(hidden))
+      element.remove();
+    const content = sanitizeHtml(visibleRegion.outerHTML);
     return content ? [{ kind: "html", content }] : [];
   },
 };
