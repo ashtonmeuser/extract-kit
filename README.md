@@ -1,6 +1,6 @@
 # extract-kit
 
-Extract article content, structured data, and metadata from a DOM document in the browser.
+Extract article content, structured data, and metadata from a DOM document in the browser. Extend with your own extraction methods via a simple plugin system.
 
 ## Installation
 
@@ -8,45 +8,38 @@ Extract article content, structured data, and metadata from a DOM document in th
 npm install @ashtonmeuser/extract-kit
 ```
 
-## Quick start
+## Quick Start
 
-To extract an article as Markdown, give the converter an HTML source. You can also register a structured data plugin to read the same document.
+The following example reads the current page’s article as Markdown using two plugins: `semanticHtml` finds the article or main section of the page while `markdown` converts source HTML to Markdown.
 
 ```ts
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
-import { jsonLd, markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
+import { markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
 
 const article = markdown({ source: semanticHtml() });
-const kit = new ExtractKit({ document, plugins: [article, jsonLd()] });
+const kit = new ExtractKit({ document, plugins: [article] });
 
-const markdownResults = await kit.extract(article);
-const structuredData = await kit.extract("jsonLd");
+const results = await kit.extract(article);
 ```
 
-`semanticHtml()` looks for a single article or main region. If it finds none, Markdown returns `[]`. Use `markdown({ source: readability() })` for heuristic article extraction or `markdown({ source: rawHtml() })` to convert the full page.
+## Built-in Plugins
 
-Each factory call creates a distinct plugin. Keep its return value to call it by instance or share it as a dependency. Only named plugins listed directly in `plugins` are callable by string. In the example, `"markdown"` and `"jsonLd"` are public names. To expose a different name, pass it when creating the plugin, for example `jsonLd({ name: "linkedData" })`.
+Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin factory accepts an optional `name` string to override its default plugin name. For example, register `markdown({ name: "article", source: readability() })` in `plugins` to call `kit.extract("article")`.
 
-When parsing HTML fetched from another page, pass its final URL as `url` so plugins can resolve links against the source page.
-
-## Built-in plugins
-
-Import the factories you need from `@ashtonmeuser/extract-kit/plugins`.
-
-| Factory | Extraction results |
-| --- | --- |
-| `jsonLd()` | One JSON result per valid JSON-LD script block |
-| `microdata()` | A JSON result for each top-level Microdata item |
-| `microformats()` | Microformats entries and link relations in a JSON result |
-| `openGraph()` | A text description, JSON metadata, and an image URL, depending on the tags present |
-| `rawHtml()` | The full document HTML |
-| `sanitizedHtml()` | Sanitized page HTML |
-| `semanticHtml()` | Sanitized HTML from a single article or main region |
-| `readability()` | Article HTML extracted by Mozilla Readability and a title when available |
-| `extractus()` | Article HTML and JSON metadata, plus an image URL when available |
-| `defuddle()` | Article HTML and a title when available. Pass `{ keepLowScoring: true }` to retain low-scoring nodes. |
-| `markdown({ source })` | A Markdown result for each HTML result that produces nonempty Markdown |
-| `pipeline({ steps })` | The results of the supplied plugin or group, in order |
+| Factory | Required options | Extraction results |
+| --- | --- | --- |
+| `jsonLd` | | One JSON result per valid JSON-LD script block |
+| `microdata` | | A JSON result for each top-level Microdata item |
+| `microformats` | | Microformats entries and link relations in a JSON result |
+| `openGraph` | | A text description, JSON metadata, and an image URL, depending on the tags present |
+| `rawHtml` | | The full document HTML |
+| `sanitizedHtml` | | Sanitized page HTML |
+| `semanticHtml` | | Sanitized HTML from a single article or main region |
+| `readability` | | Article HTML extracted by Mozilla Readability and a title when available |
+| `extractus` | | Article HTML and JSON metadata, plus an image URL when available |
+| `defuddle` | | Article HTML and a title when available. Pass `{ keepLowScoring: true }` to retain low-scoring nodes. |
+| `markdown` | `source: Plugin` producing HTML | A Markdown result for each HTML result that produces nonempty Markdown |
+| `pipeline` | `steps: Plugin` (a single plugin or a group) | The results of the supplied plugin or group, in order |
 
 ## Pipelines
 
@@ -69,7 +62,7 @@ const kit = new ExtractKit({ document, plugins: [page] });
 const results = await kit.extract("page");
 ```
 
-This tries semantic HTML first and falls back to Readability if the first batch is empty. Markdown converts the chosen source’s HTML. The pipeline then appends any Open Graph results. You can also call `kit.extract(article)` by instance. To expose `"markdown"` as a public name, include `article` in the registration list.
+This tries semantic HTML first and falls back to Readability if the first batch is empty. Markdown converts the chosen source’s HTML. The pipeline then appends any Open Graph results. You can also call `kit.extract(article)` by instance. To expose `"markdown"` as a public name, also register the `article` plugin i.e. `new ExtractKit({ document, plugins: [article, page] })`.
 
 ## Results
 
@@ -90,7 +83,7 @@ Import the `Extraction` type from `@ashtonmeuser/extract-kit` for the full union
 
 ## Write a Plugin
 
-A factory returns a plain `Plugin` object. Annotate it with `PluginFactory` to type its options and execution context and check the results. Extend `PluginOptions` to add configuration alongside the optional `name`.
+A plugin factory returns a plain `Plugin` object. Annotate it with `PluginFactory` to type its options and execution context and check the results. Extend `PluginOptions` to add configuration alongside the optional `name`.
 
 ```ts
 import type { PluginFactory, PluginOptions } from "@ashtonmeuser/extract-kit";
