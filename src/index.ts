@@ -1,30 +1,19 @@
+import { isPlugin, type Plugin, type PluginContext } from "./plugin.ts";
 import type { Extraction } from "./extraction.ts";
 
+export type {
+  Plugin,
+  PluginContext,
+  PluginOptions,
+  PluginFactory,
+} from "./plugin.ts";
 export type * from "./extraction.ts";
-
-export interface PluginContext {
-  readonly document: Document;
-  readonly url: string;
-  extract(target: string | Plugin): Promise<readonly Extraction[]>;
-}
-
-export interface Plugin {
-  readonly name: string;
-  execute(
-    context: PluginContext,
-  ): readonly Extraction[] | Promise<readonly Extraction[]>;
-}
-
-export interface ConfigurablePlugin<
-  Options extends { name?: string },
-> extends Plugin {
-  configure(options: Options): Plugin;
-}
 
 export class ExtractKit implements PluginContext {
   readonly document: Document;
   readonly url: string;
-  readonly #plugins = new Map<string, Plugin>();
+  readonly #named = new Map<string, Plugin>();
+  readonly #steps = new Set<Plugin>();
 
   constructor({
     document,
@@ -38,9 +27,24 @@ export class ExtractKit implements PluginContext {
     this.document = document;
     this.url = url;
     for (const plugin of plugins) {
-      if (this.#plugins.has(plugin.name))
-        throw new Error(`Duplicate plugin: ${plugin.name}`);
-      this.#plugins.set(plugin.name, plugin);
+      if (!isPlugin(plugin))
+        throw new TypeError("Expected an executable plugin");
+      if (plugin.name !== undefined) {
+        const registered = this.#named.get(plugin.name);
+        if (registered && registered !== plugin)
+          throw new Error(`Duplicate plugin: ${plugin.name}`);
+        this.#named.set(plugin.name, plugin);
+      }
+      this.#steps.add(plugin);
+    }
+
+    // Set iteration visits newly discovered dependencies once, even in a cyclic graph.
+    for (const step of this.#steps) {
+      for (const dependency of step.dependencies ?? []) {
+        if (!isPlugin(dependency))
+          throw new TypeError("Expected an executable dependency");
+        this.#steps.add(dependency);
+      }
     }
   }
 
@@ -50,22 +54,28 @@ export class ExtractKit implements PluginContext {
 
   async #execute(
     target: string | Plugin,
-    parents: readonly string[],
+    parents: readonly Plugin[],
   ): Promise<readonly Extraction[]> {
-    const name = typeof target === "string" ? target : target.name;
-    const plugin = this.#plugins.get(name);
-    if (typeof target !== "string" && target !== plugin)
-      throw new Error(`Unregistered plugin instance: ${name}`);
-    if (!plugin) throw new Error(`Unknown extraction method: ${name}`);
-    const path = [...parents, name];
-    if (parents.includes(name))
-      throw new Error(`Plugin dependency cycle: ${path.join(" → ")}`);
+    const step = typeof target === "string" ? this.#named.get(target) : target;
+    if (!step || !this.#steps.has(step)) {
+      if (typeof target === "string")
+        throw new Error(`Unknown extraction method: ${target}`);
+      throw new Error(`Unregistered plugin instance: ${stepName(target)}`);
+    }
+    const path = [...parents, step];
+    if (parents.includes(step))
+      throw new Error(
+        `Plugin dependency cycle: ${path.map(stepName).join(" → ")}`,
+      );
 
-    // Each invocation gets its own dependency path, including concurrent calls.
-    return plugin.execute({
+    return step.execute({
       document: this.document,
       url: this.url,
       extract: (dependency) => this.#execute(dependency, path),
     });
   }
+}
+
+function stepName(plugin: Plugin) {
+  return plugin?.name ?? "(anonymous plugin)";
 }

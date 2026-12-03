@@ -2,128 +2,117 @@ import { expect, test } from "vitest";
 import { ExtractKit, type Plugin } from "@ashtonmeuser/extract-kit";
 import { createKit as create, url } from "./fixtures.ts";
 
-test("a custom plugin can read the page title and the default document URL", async () => {
+test("a plugin reads the document and its default URL", async () => {
   document.title = "Observatory";
-  const pageTitle: Plugin = {
-    name: "pageTitle",
-    execute({ document, url: sourceUrl }) {
+  const title = {
+    name: "title",
+    execute: ({ document, url: sourceUrl }) => {
       expect(sourceUrl).toBe(url);
-      const title = document.title.trim();
-      return title ? [{ kind: "text", content: title }] : [];
+      return [{ kind: "text", content: document.title }];
     },
-  };
-
-  const kit = new ExtractKit({ document, plugins: [pageTitle] });
-  expect(await kit.extract(pageTitle)).toStrictEqual([
+  } satisfies Plugin;
+  const kit = new ExtractKit({ document, plugins: [title] });
+  expect(await kit.extract(title)).toEqual([
     { kind: "text", content: "Observatory" },
   ]);
+  expect(await kit.extract("title")).toEqual(await kit.extract(title));
 });
 
-test("a plugin chooses which dependency results to expose", async () => {
-  const calls: string[] = [];
-  const values = {
-    name: "values",
-    execute: () => [
-      { kind: "text", content: "first" },
-      { kind: "text", content: "second" },
-    ],
+test("declared dependencies are reachable transitively", async () => {
+  const leaf = {
+    name: "leaf",
+    execute: () => [{ kind: "text", content: "leaf" }],
   } satisfies Plugin;
-  const last: Plugin = {
-    name: "last",
-    async execute(context) {
-      expect(context.document).toBe(kit.document);
-      expect(context.url).toBe(url);
-      calls.push("last");
-      return (await context.extract(values)).slice(1);
-    },
-  };
-  const kit = create([last, values]);
-  expect(await kit.extract(last)).toStrictEqual([
-    { kind: "text", content: "second" },
-  ]);
-  expect(await kit.extract("values")).toStrictEqual(values.execute());
-  expect(calls).toStrictEqual(["last"]);
+  const delegate = (name: string, child: Plugin) =>
+    ({
+      name: name,
+      execute: (ctx) => ctx.extract(child),
+      dependencies: [child],
+    }) satisfies Plugin;
+  const parent = delegate("parent", leaf);
+  const root = delegate("root", parent);
+  const kit = create([root]);
+  for (const target of [root, parent, leaf]) {
+    expect(await kit.extract(target)).toEqual([
+      { kind: "text", content: "leaf" },
+    ]);
+  }
 });
 
-test("instance lookup requires the registered object, including for nested calls", async () => {
-  const registered: Plugin = { name: "article", execute: () => [] };
-  const other = { ...registered };
-  const delegate: Plugin = {
-    name: "delegate",
-    execute: (context) => context.extract(other),
-  };
-  const kit = create([registered, delegate]);
+test("implicit dependency names are private for both callers and plugins", async () => {
+  const source = { name: "source", execute: () => [] } satisfies Plugin;
+  const parent = {
+    name: "parent",
+    execute: (ctx) => ctx.extract("source"),
+    dependencies: [source],
+  } satisfies Plugin;
+  const kit = create([parent]);
+  await expect(kit.extract("source")).rejects.toThrow(
+    "Unknown extraction method: source",
+  );
+  await expect(kit.extract(parent)).rejects.toThrow(
+    "Unknown extraction method: source",
+  );
+  expect(await kit.extract(source)).toEqual([]);
+  expect(await create([parent, source]).extract(parent)).toEqual([]);
+});
 
-  expect(await kit.extract(registered)).toEqual([]);
-  expect(await kit.extract("article")).toEqual([]);
+test("lookup requires the registered instance and propagates errors from nested calls", async () => {
+  const registered = { name: "article", execute: () => [] } satisfies Plugin;
+  const other = { name: "article", execute: () => [] } satisfies Plugin;
+  const delegate = {
+    name: "delegate",
+    execute: (ctx) => ctx.extract(other),
+  } satisfies Plugin;
+  const kit = create([registered, delegate]);
   await expect(kit.extract(other)).rejects.toThrow(
     "Unregistered plugin instance: article",
   );
   await expect(kit.extract(delegate)).rejects.toThrow(
     "Unregistered plugin instance: article",
   );
-  await expect(create([]).extract(registered)).rejects.toThrow(
-    "Unregistered plugin instance: article",
-  );
-});
-
-test("reports missing methods, duplicate names, cycles and actual plugin failures", async () => {
-  const delegates = (name: string, next: string | Plugin): Plugin => ({
-    name,
-    execute: (context) => context.extract(next),
-  });
-  const a = delegates("a", "b");
-  expect(() => create([a, a])).toThrow(/Duplicate plugin: a/);
-  await expect(create([]).extract("all")).rejects.toThrow(
-    /Unknown extraction method: all/,
-  );
-  await expect(create([a]).extract("a")).rejects.toThrow(
-    /Unknown extraction method: b/,
-  );
-  await expect(create([a, delegates("b", a)]).extract(a)).rejects.toThrow(
-    /a → b → a/,
-  );
-  await expect(create([delegates("a", "a")]).extract("a")).rejects.toThrow(
-    /a → a/,
+  await expect(kit.extract("missing")).rejects.toThrow(
+    "Unknown extraction method: missing",
   );
   const error = new Error("parser failure");
-  await expect(
-    create([
-      a,
-      {
-        name: "b",
-        execute() {
-          throw error;
-        },
-      },
-    ]).extract("a"),
-  ).rejects.toBe(error);
+  const broken = {
+    name: "broken",
+    execute: () => {
+      throw error;
+    },
+  } satisfies Plugin;
+  await expect(create([broken]).extract(broken)).rejects.toBe(error);
 });
 
-test("concurrent requests are independent and later calls see document edits", async () => {
-  const bodyText: Plugin = {
-    name: "bodyText",
+test("anonymous plugins can be registered and nested extraction reports the cycle", async () => {
+  const anonymous: Plugin = { execute: () => [] };
+  expect(await create([anonymous]).extract(anonymous)).toEqual([]);
+  await expect(create([anonymous]).extract("undefined")).rejects.toThrow(
+    "Unknown extraction method",
+  );
+  const a = { name: "a", execute: (ctx) => ctx.extract("b") } satisfies Plugin;
+  const b = { name: "b", execute: (ctx) => ctx.extract(a) } satisfies Plugin;
+  await expect(create([a, b]).extract(a)).rejects.toThrow("a → b → a");
+});
+
+test("concurrent extractions have independent paths and later calls see document edits", async () => {
+  const body = {
+    name: "body",
     execute: ({ document }) => [
-      { kind: "text", content: document.body.textContent ?? "" },
+      { kind: "text", content: document.body.textContent },
     ],
-  };
-  const both: Plugin = {
+  } satisfies Plugin;
+  const both = {
     name: "both",
-    async execute(context) {
-      const results = await Promise.all([
-        context.extract(bodyText),
-        context.extract("bodyText"),
-      ]);
-      return results.flat();
-    },
-  };
-  const kit = create([both, bodyText], "before");
-  const [a, b] = await Promise.all([kit.extract("both"), kit.extract("both")]);
-  expect(a).toStrictEqual(b);
-  expect(a).toStrictEqual(Array(2).fill({ kind: "text", content: "before" }));
+    execute: async (ctx) =>
+      (await Promise.all([ctx.extract(body), ctx.extract("body")])).flat(),
+  } satisfies Plugin;
+  const kit = create([body, both], "before");
+  const expected = Array(2).fill({ kind: "text", content: "before" });
+  expect(await Promise.all([kit.extract(both), kit.extract("both")])).toEqual([
+    expected,
+    expected,
+  ]);
   kit.document.body.textContent = "after";
-  expect((await kit.extract("both"))[0]).toStrictEqual({
-    kind: "text",
-    content: "after",
-  });
+  expect(await kit.extract(body)).toEqual([{ kind: "text", content: "after" }]);
 });

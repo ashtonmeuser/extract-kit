@@ -2,9 +2,11 @@ import { expect, test } from "vitest";
 import { defuddle } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit, expectSanitizedArticle } from "../fixtures.ts";
 
+const plugin = defuddle();
+
 test("Defuddle returns sanitized article content and title with either scoring configuration", async () => {
-  await expectSanitizedArticle(defuddle);
-  await expectSanitizedArticle(defuddle.configure({ keepLowScoring: true }));
+  await expectSanitizedArticle(plugin);
+  await expectSanitizedArticle(defuddle({ keepLowScoring: true }));
 });
 
 test("a named Defuddle configuration retains blocks the default removes", async () => {
@@ -15,13 +17,13 @@ test("a named Defuddle configuration retains blocks the default removes", async 
         <p>${paragraph.repeat(6)}</p>
         <div><a href="/map">Map of the grounds</a> <a href="/tickets">Tickets</a> <a href="/hours">Hours</a></div>
         <p>${paragraph.repeat(6)}</p></article></body></html>`;
-  const defuddleAll = defuddle.configure({
+  const defuddleAll = defuddle({
     name: "defuddleAll",
     keepLowScoring: true,
   });
-  const kit = createKit([defuddle, defuddleAll], html);
+  const kit = createKit([plugin, defuddleAll], html);
 
-  const [filtered] = await kit.extract(defuddle);
+  const [filtered] = await kit.extract(plugin);
   const [retained] = await kit.extract(defuddleAll);
   expect(filtered.kind).toBe("html");
   expect(retained.kind).toBe("html");

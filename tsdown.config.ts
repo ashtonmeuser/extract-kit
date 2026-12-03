@@ -1,7 +1,7 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: { index: "src/index.ts", "plugins/index": "src/plugins/index.ts" },
+  entry: ["src/index.ts", "src/plugins/*.ts"],
   platform: "browser",
   target: "es2022",
   deps: { onlyBundle: false },

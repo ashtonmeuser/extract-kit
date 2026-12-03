@@ -1,7 +1,9 @@
-import type { Plugin } from "../index.ts";
+import type { PluginFactory } from "../plugin.ts";
 
-export const microformats: Plugin = {
-  name: "microformats",
+export const microformats: PluginFactory = ({
+  name = "microformats",
+} = {}) => ({
+  name,
   async execute({ document, url }) {
     const html = document.documentElement?.outerHTML;
     if (!html) return [];
@@ -12,4 +14,4 @@ export const microformats: Plugin = {
       ? [{ kind: "json", content: parsed }]
       : [];
   },
-};
+});

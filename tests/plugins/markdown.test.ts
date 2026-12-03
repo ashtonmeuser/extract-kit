@@ -1,13 +1,10 @@
 import type { Plugin } from "@ashtonmeuser/extract-kit";
+import { markdown, rawHtml } from "@ashtonmeuser/extract-kit/plugins";
 import { expect, test } from "vitest";
-import { markdown, semanticHtml } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit as create } from "../fixtures.ts";
 
-test("Markdown converts semantic HTML or a configured source", async () => {
-  const html = `
-        <nav>Navigation</nav><main><h1>Observatory</h1>
-        <ul><li><a href="/visit">Visit</a></li></ul></main>`;
-  const source: Plugin = {
+test("Markdown converts each nonempty HTML result from its configured source", async () => {
+  const source = {
     name: "customHtml",
     execute: () => [
       { kind: "text", content: "Unrelated" },
@@ -15,41 +12,71 @@ test("Markdown converts semantic HTML or a configured source", async () => {
         kind: "html",
         content: "<p><strong>Tour</strong></p><script>tracking()</script>",
       },
-      { kind: "html", content: "<p>  </p>" },
+      { kind: "html", content: "<p> </p>" },
       { kind: "html", content: "<p>Open at noon</p>" },
     ],
-  };
-  const tourMarkdown = markdown.configure({ name: "tourMarkdown", source });
-  const namedSource = markdown.configure({
-    name: "namedSource",
-    source: "customHtml",
-  });
-  const kit = create(
-    [semanticHtml, markdown, source, tourMarkdown, namedSource],
-    html,
-  );
-  expect(await kit.extract(markdown)).toStrictEqual([
-    { kind: "markdown", content: "# Observatory\n\n-   [Visit](/visit)" },
+  } satisfies Plugin;
+  const tour = markdown({ name: "tour", source });
+  const page = markdown({ name: "page", source: rawHtml() });
+  const kit = create([page, tour], "<h1>Observatory</h1>");
+  expect(await kit.extract("page")).toEqual([
+    { kind: "markdown", content: "# Observatory" },
   ]);
-  const tourResults = await kit.extract(tourMarkdown);
-  expect(tourResults).toStrictEqual([
+  expect(await kit.extract(tour)).toEqual([
     { kind: "markdown", content: "**Tour**" },
     { kind: "markdown", content: "Open at noon" },
   ]);
-  expect(await kit.extract(namedSource)).toStrictEqual(tourResults);
-  expect(
-    await create([markdown, semanticHtml], "<p>No landmark</p>").extract(
-      markdown,
-    ),
-  ).toStrictEqual([]);
+  await expect(create([page]).extract(source)).rejects.toThrow(
+    "Unregistered plugin instance",
+  );
 });
 
-test("article Markdown preserves indentation in fenced code", async () => {
-  const kit = create(
-    [semanticHtml, markdown],
-    "<main><pre><code>a\n  b</code></pre></main>",
+test("a shared source can be registered implicitly or explicitly in either order", async () => {
+  const raw = rawHtml();
+  const page = markdown({ source: raw });
+  for (const plugins of [[page], [page, raw], [raw, page]]) {
+    const kit = create(plugins, "<pre><code>a\n  b</code></pre>");
+    expect(await kit.extract(page)).toEqual([
+      { kind: "markdown", content: "```\na\n  b\n```" },
+    ]);
+    if (plugins.includes(raw)) {
+      expect(await kit.extract("rawHtml")).toEqual(await kit.extract(raw));
+    } else {
+      await expect(kit.extract("rawHtml")).rejects.toThrow(
+        "Unknown extraction method: rawHtml",
+      );
+    }
+  }
+});
+
+test("a public name can coincide with a private source name in either order", async () => {
+  const raw = rawHtml();
+  const page = markdown({ source: raw });
+  const other = { name: "rawHtml", execute: () => [] } satisfies Plugin;
+  for (const plugins of [
+    [page, other],
+    [other, page],
+  ]) {
+    const kit = create(plugins, "<h1>Article</h1>");
+    expect(await kit.extract("rawHtml")).toEqual([]);
+    expect(await kit.extract("markdown")).toEqual([
+      { kind: "markdown", content: "# Article" },
+    ]);
+  }
+});
+
+test("two different public instances cannot claim the same name", () => {
+  const raw = rawHtml();
+  expect(() => create([raw, rawHtml()])).toThrow("Duplicate plugin: rawHtml");
+  expect(() => create([raw, raw])).not.toThrow();
+});
+
+test("Markdown requires a source instance and returns nothing for a source without HTML", async () => {
+  const empty = { name: "empty", execute: () => [] } satisfies Plugin;
+  const page = markdown({ source: empty });
+  expect(await create([page]).extract(page)).toEqual([]);
+  // @ts-expect-error A source name cannot provide a dependency.
+  expect(() => markdown({ source: "rawHtml" })).toThrow(
+    "requires an HTML source plugin",
   );
-  expect(await kit.extract(markdown)).toStrictEqual([
-    { kind: "markdown", content: "```\na\n  b\n```" },
-  ]);
 });

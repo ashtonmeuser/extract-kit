@@ -2,9 +2,11 @@ import { expect, test } from "vitest";
 import { microformats } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit as create } from "../fixtures.ts";
 
+const plugin = microformats();
+
 test("Microformats returns structured entries with nested authors and resolved links", async () => {
   const kit = create(
-    [microformats],
+    [plugin],
     `
         <article class="h-entry">
           <h1 class="p-name">Observatory</h1>
@@ -12,7 +14,7 @@ test("Microformats returns structured entries with nested authors and resolved l
           <span class="p-author h-card"><span class="p-name">Pat</span></span>
         </article>`,
   );
-  const [result] = await kit.extract(microformats);
+  const [result] = await kit.extract(plugin);
   expect(result.kind).toBe("json");
   expect(result.content).toStrictEqual({
     rels: {},
@@ -31,6 +33,6 @@ test("Microformats returns structured entries with nested authors and resolved l
     ],
   });
   expect(
-    await create([microformats], "<p>Plain content</p>").extract(microformats),
+    await create([plugin], "<p>Plain content</p>").extract(plugin),
   ).toStrictEqual([]);
 });

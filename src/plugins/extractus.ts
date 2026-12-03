@@ -1,7 +1,8 @@
-import type { Extraction, Plugin } from "../index.ts";
+import type { Extraction } from "../extraction.ts";
+import type { PluginFactory } from "../plugin.ts";
 
-export const extractus: Plugin = {
-  name: "extractus",
+export const extractus: PluginFactory = ({ name = "extractus" } = {}) => ({
+  name,
   async execute({ document, url }) {
     const html = document.documentElement?.outerHTML;
     if (!html) return [];
@@ -22,4 +23,4 @@ export const extractus: Plugin = {
     if (image) results.push({ kind: "image-url", content: image });
     return results;
   },
-};
+});

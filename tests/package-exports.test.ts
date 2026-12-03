@@ -1,27 +1,31 @@
 import { expect, test } from "vitest";
-import * as builtins from "@ashtonmeuser/extract-kit/plugins";
+import { rawHtml, markdown, pipeline } from "@ashtonmeuser/extract-kit/plugins";
+import { createKit } from "./fixtures.ts";
 
-test("the plugins entry point exposes all built-in plugins", () => {
-  expect(Object.keys(builtins).sort()).toStrictEqual([
-    "defuddle",
-    "extractus",
-    "jsonLd",
-    "markdown",
-    "microdata",
-    "microformats",
-    "openGraph",
-    "pipeline",
-    "rawHtml",
-    "readability",
-    "sanitizedHtml",
-    "semanticHtml",
-  ]);
-  for (const [name, plugin] of Object.entries(builtins)) {
-    expect(plugin.name).toBe(name);
-    expect(typeof plugin.execute).toBe("function");
+test("factory defaults and explicit names resolve to their registered instances", async () => {
+  const raw = rawHtml();
+  const plugins = [
+    raw,
+    rawHtml({ name: "" }),
+    markdown({ source: raw }),
+    pipeline({ steps: raw }),
+  ];
+  const kit = createKit(plugins, "<h1>Page</h1>");
+  for (const [i, name] of ["rawHtml", "", "markdown", "pipeline"].entries()) {
+    expect(await kit.extract(name)).toEqual(await kit.extract(plugins[i]));
   }
+  await expect(kit.extract(rawHtml())).rejects.toThrow(
+    "Unregistered plugin instance",
+  );
+});
 
-  expect(() =>
-    import.meta.resolve("@ashtonmeuser/extract-kit/plugins/readability"),
-  ).toThrow(expect.objectContaining({ code: "ERR_PACKAGE_PATH_NOT_EXPORTED" }));
+test("anonymous groups can be registered or used as Markdown sources", async () => {
+  const group = pipeline.all(pipeline.first(rawHtml()));
+  const page = markdown({ source: group });
+  const kit = createKit([group, page], "<h1>Page</h1>");
+  expect(group.name).toBeUndefined();
+  expect(await kit.extract(group)).toHaveLength(1);
+  expect(await kit.extract(page)).toEqual([
+    { kind: "markdown", content: "# Page" },
+  ]);
 });

@@ -1,143 +1,88 @@
 import type { Plugin } from "@ashtonmeuser/extract-kit";
+import {
+  all,
+  first,
+  markdown,
+  pipeline,
+  rawHtml,
+} from "@ashtonmeuser/extract-kit/plugins";
 import { expect, test } from "vitest";
-import { pipeline } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit } from "../fixtures.ts";
 
-function source(calls: string[], name: string, ...content: string[]): Plugin {
-  return {
-    name,
-    execute() {
-      calls.push(name);
-      return content.map((value) => ({ kind: "text", content: value }));
-    },
-  };
-}
-
-test("running a pipeline without a plan reports a configuration error", async () => {
-  // @ts-expect-error Exercise JavaScript callers that omit the required plan.
-  const configuredWithoutPlan = pipeline.configure({ name: "incomplete" });
-  const kit = createKit([pipeline, configuredWithoutPlan]);
-
-  await expect(kit.extract(pipeline)).rejects.toThrow(
-    /Pipeline requires a plan/,
-  );
-  await expect(kit.extract(configuredWithoutPlan)).rejects.toThrow(
-    /Pipeline requires a plan/,
-  );
-});
-
-test("a configured pipeline keeps the default name unless renamed", async () => {
-  const article = source([], "article", "Article");
-  const kit = createKit([article, pipeline.configure({ plan: article })]);
-
-  expect(await kit.extract("pipeline")).toStrictEqual([
-    { kind: "text", content: "Article" },
-  ]);
-});
-
-test("first skips an empty group and returns the full first nonempty batch", async () => {
+test("nested groups run in order and first returns the entire first nonempty batch", async () => {
   const calls: string[] = [];
-  const semanticHtml = source(calls, "semanticHtml");
-  const readability = source(calls, "readability", "Title", "Full article");
-  const kit = createKit([
-    semanticHtml,
-    source(calls, "openGraph"),
-    readability,
-    source(calls, "extractus", "Alternative article"),
-    pipeline.configure({
-      name: "bestArticle",
-      plan: pipeline.first(
-        pipeline.all(semanticHtml, "openGraph"),
-        readability,
-        "extractus",
-      ),
-    }),
-  ]);
-
-  const results = await kit.extract("bestArticle");
-  expect(results.map((result) => result.content)).toStrictEqual([
-    "Title",
-    "Full article",
-  ]);
-  expect(calls).toStrictEqual(["semanticHtml", "openGraph", "readability"]);
-});
-
-test("first accepts an all group with a mix of empty and nonempty results", async () => {
-  const calls: string[] = [];
-  const kit = createKit([
-    source(calls, "article", "Article"),
-    source(calls, "metadata"),
-    source(calls, "image", "Image"),
-    source(calls, "fallback", "Fallback article"),
-    pipeline.configure({
-      plan: pipeline.first(
-        pipeline.all("article", "metadata", "image"),
-        "fallback",
-      ),
-    }),
-  ]);
-
-  const results = await kit.extract("pipeline");
-  expect(results.map((result) => result.content)).toStrictEqual([
-    "Article",
-    "Image",
-  ]);
-  expect(calls).toStrictEqual(["article", "metadata", "image"]);
-});
-
-test("all combines results in order even when a nested first group is empty", async () => {
-  const calls: string[] = [];
-  const kit = createKit([
-    source(calls, "jsonLd"),
-    source(calls, "microdata", "Title", "Author"),
-    source(calls, "openGraph", "Summary"),
-    pipeline.configure({
-      name: "pageMetadata",
-      plan: pipeline.all(pipeline.first("jsonLd", "microdata"), "openGraph"),
-    }),
-    pipeline.configure({
-      name: "structuredMetadata",
-      plan: pipeline.all(pipeline.first("jsonLd"), "openGraph"),
-    }),
-  ]);
-
-  const results = await kit.extract("pageMetadata");
-  expect(results.map((result) => result.content)).toStrictEqual([
-    "Title",
-    "Author",
-    "Summary",
-  ]);
-  expect(calls).toStrictEqual(["jsonLd", "microdata", "openGraph"]);
-
-  calls.length = 0;
-  const metadata = await kit.extract("structuredMetadata");
-  expect(metadata.map((result) => result.content)).toStrictEqual(["Summary"]);
-  expect(calls).toStrictEqual(["jsonLd", "openGraph"]);
-});
-
-test("a pipeline propagates plugin failures and dependency cycles", async () => {
-  const failure = new Error("Extraction failed");
-  const kit = createKit([
-    {
-      name: "broken",
+  const source = (name: string, ...values: string[]) =>
+    ({
+      name: name,
       execute: async () => {
-        throw failure;
+        await Promise.resolve();
+        calls.push(name);
+        return values.map((content) => ({ kind: "text" as const, content }));
       },
-    },
-    source([], "fallback", "Result"),
-    pipeline.configure({
-      name: "fails",
-      plan: pipeline.first("broken", "fallback"),
-    }),
-    pipeline.configure({ name: "first", plan: "second" }),
-    pipeline.configure({
-      name: "second",
-      plan: pipeline.first("first", "fallback"),
-    }),
+    }) satisfies Plugin;
+  const empty = source("empty");
+  const hit = source("hit", "one", "two");
+  const skipped = source("skipped", "wrong");
+  const plan = all(first(empty), first(all(empty, hit), skipped), hit);
+  const kit = createKit([pipeline({ steps: plan })]);
+  expect((await kit.extract("pipeline")).map((r) => r.content)).toEqual([
+    "one",
+    "two",
+    "one",
+    "two",
   ]);
+  expect(calls).toEqual(["empty", "empty", "hit", "hit"]);
+});
 
-  await expect(kit.extract("fails")).rejects.toBe(failure);
-  await expect(kit.extract("first")).rejects.toThrow(
-    /Plugin dependency cycle: first → second → first/,
+test("a private pipeline can call another pipeline with the same name and reuse its source", async () => {
+  const raw = rawHtml();
+  const inner = pipeline({ steps: first(raw) });
+  const outer = pipeline({ steps: all(inner, raw) });
+  const page = markdown({ source: outer });
+  const kit = createKit([page], "<h1>Hello</h1>");
+  expect(await kit.extract(page)).toEqual(
+    Array(2).fill({ kind: "markdown", content: "# Hello" }),
   );
+  expect(await kit.extract(inner)).toEqual(await kit.extract(raw));
+  await expect(kit.extract("pipeline")).rejects.toThrow(
+    "Unknown extraction method: pipeline",
+  );
+  const article = pipeline({ name: "article", steps: all(inner, raw) });
+  const publicKit = createKit(
+    [markdown({ source: article }), article],
+    "<h1>Hello</h1>",
+  );
+  expect(await publicKit.extract("article")).toEqual(await kit.extract(outer));
+});
+
+test("re-entering the same private pipeline instance on an active path reports a cycle", async () => {
+  let outer: Plugin;
+  const back = {
+    name: "back",
+    execute: (ctx) => ctx.extract(outer),
+  } satisfies Plugin;
+  const inner = pipeline({ steps: back });
+  outer = pipeline({ steps: inner });
+  const root = {
+    name: "root",
+    execute: (ctx) => ctx.extract(outer),
+    dependencies: [outer],
+  } satisfies Plugin;
+  await expect(createKit([root]).extract(root)).rejects.toThrow(
+    "Plugin dependency cycle: root → pipeline → pipeline → back → pipeline",
+  );
+});
+
+test("first propagates a step failure and a pipeline requires a plan", async () => {
+  const error = new Error("failed");
+  const broken = {
+    name: "broken",
+    execute: () => {
+      throw error;
+    },
+  } satisfies Plugin;
+  const plan = pipeline({ steps: first(broken, rawHtml()) });
+  await expect(createKit([plan]).extract(plan)).rejects.toBe(error);
+  // @ts-expect-error A pipeline requires a step at construction.
+  expect(() => pipeline({})).toThrow("Pipeline requires an executable step");
 });

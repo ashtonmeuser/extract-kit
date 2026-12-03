@@ -3,8 +3,10 @@ import { extractus } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit, expectSanitizedArticle, url } from "../fixtures.ts";
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
 
+const plugin = extractus();
+
 test("Extractus returns sanitized article content, title and image", async () => {
-  const results = await expectSanitizedArticle(extractus);
+  const results = await expectSanitizedArticle(plugin);
   expect(results.find((result) => result.kind === "image-url")).toStrictEqual({
     kind: "image-url",
     content: "https://example.com/observatory.jpg",
@@ -15,14 +17,14 @@ test("Extractus returns no results for missing markup or a page without a readab
   const empty = new ExtractKit({
     document: document.implementation.createDocument(null, null),
     url,
-    plugins: [extractus],
+    plugins: [plugin],
   });
   const caption = createKit(
-    [extractus],
+    [plugin],
     "<html><head><title>Observatory</title></head><body><p>A short caption.</p></body></html>",
   );
   for (const kit of [empty, caption]) {
-    expect(await kit.extract(extractus)).toStrictEqual([]);
+    expect(await kit.extract(plugin)).toStrictEqual([]);
   }
 });
 
@@ -30,13 +32,13 @@ test("Extractus returns article HTML and metadata when there is no image", async
   const paragraph =
     "The public observatory opens at noon and offers tours of the main telescope. ";
   const kit = createKit(
-    [extractus],
+    [plugin],
     `
         <html><head><title>Observatory tours</title><meta name="author" content="Pat"></head>
         <body><article><p>${paragraph.repeat(10)}</p></article></body></html>`,
   );
 
-  const results = await kit.extract(extractus);
+  const results = await kit.extract(plugin);
   expect(results.map((result) => result.kind)).toStrictEqual(["html", "json"]);
   expect(results[0].kind).toBe("html");
   expect(results[0].content).toMatch(/offers tours of the main telescope/);

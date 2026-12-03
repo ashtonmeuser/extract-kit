@@ -3,14 +3,16 @@ import { microdata } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit as create } from "../fixtures.ts";
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
 
+const plugin = microdata();
+
 test("generic Microdata retains arbitrary properties, independent scopes, nested items and itemrefs", async () => {
   const html = `<div itemscope itemtype="https://schema.org/Person" itemref="extra">
         <span itemprop="name">Pat</span><a itemprop="sameAs" href="/pat">Profile</a>
         <div itemprop="worksFor" itemscope><span itemprop="name">Observatory</span></div>
       </div><meta id="extra" itemprop="jobTitle" content="Guide">
       <aside itemscope><span itemprop="tag">A</span><span itemprop="tag">B</span></aside>`;
-  const kit = create([microdata], html);
-  const [person, other] = await kit.extract(microdata);
+  const kit = create([plugin], html);
+  const [person, other] = await kit.extract(plugin);
   expect(person.content).toMatchObject({
     jobTitle: "Guide",
     sameAs: "https://example.com/pat",
@@ -21,13 +23,13 @@ test("generic Microdata retains arbitrary properties, independent scopes, nested
 
 test("an itemref can supply a nested item outside its parent scope", async () => {
   const kit = create(
-    [microdata],
+    [plugin],
     `
     <article itemscope itemref="byline"><span itemprop="name">Soup</span></article>
     <aside id="byline" itemprop="author" itemscope><span itemprop="name">Pat</span></aside>
   `,
   );
-  expect(await kit.extract(microdata)).toEqual([
+  expect(await kit.extract(plugin)).toEqual([
     { kind: "json", content: { name: "Soup", author: { name: "Pat" } } },
   ]);
 });
@@ -40,10 +42,10 @@ test("Microdata resolves fetched HTML against its source URL", async () => {
   const kit = new ExtractKit({
     document: parsed,
     url: "https://source.example/articles/page",
-    plugins: [microdata],
+    plugins: [plugin],
   });
   expect(parsed.baseURI).toBe(document.URL);
-  expect(await kit.extract(microdata)).toEqual([
+  expect(await kit.extract(plugin)).toEqual([
     { kind: "json", content: { url: "https://source.example/articles/tour" } },
   ]);
 });
@@ -51,12 +53,12 @@ test("Microdata resolves fetched HTML against its source URL", async () => {
 test("Microdata preserves a malformed URL attribute when resolution fails", async () => {
   const malformedUrl = "https://[invalid";
   const kit = create(
-    [microdata],
+    [plugin],
     `
         <div itemscope><a itemprop="url" href="${malformedUrl}">Visit</a></div>`,
   );
 
-  const [result] = await kit.extract(microdata);
+  const [result] = await kit.extract(plugin);
   expect(result.content).toMatchObject({ url: malformedUrl });
 });
 
@@ -82,13 +84,13 @@ test("Microdata resolves links in detached documents using the page URL and base
     const kit = new ExtractKit({
       document: detached,
       url: pageUrl,
-      plugins: [microdata],
+      plugins: [plugin],
     });
-    const [result] = await kit.extract(microdata);
+    const [result] = await kit.extract(plugin);
     expect(result.content).toMatchObject({ url: expected });
   }
 });
 
 test("microdata returns no results without matching metadata", async () => {
-  expect(await create([microdata]).extract(microdata)).toStrictEqual([]);
+  expect(await create([plugin]).extract(plugin)).toStrictEqual([]);
 });

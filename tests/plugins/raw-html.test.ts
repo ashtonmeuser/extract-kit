@@ -4,7 +4,8 @@ import { createKit as create } from "../fixtures.ts";
 
 test("rawHtml preserves the original markup", async () => {
   const html = "<script>hidden()</script><p>Visible.</p>";
-  const [raw] = await create([rawHtml], html).extract(rawHtml);
+  const source = rawHtml();
+  const [raw] = await create([source], html).extract(source);
   expect(raw.kind).toBe("html");
   expect(raw.content).toMatch(/hidden\(\)/);
 });

@@ -1,7 +1,9 @@
-import type { Plugin } from "../index.ts";
+import type { PluginFactory } from "../plugin.ts";
 
-export const sanitizedHtml: Plugin = {
-  name: "sanitizedHtml",
+export const sanitizedHtml: PluginFactory = ({
+  name = "sanitizedHtml",
+} = {}) => ({
+  name,
   async execute({ document }) {
     const html = document.documentElement?.outerHTML;
     if (!html) return [];
@@ -10,4 +12,4 @@ export const sanitizedHtml: Plugin = {
     const content = sanitizeHtml(html);
     return content ? [{ kind: "html", content }] : [];
   },
-};
+});

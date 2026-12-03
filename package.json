@@ -1,6 +1,7 @@
 {
   "name": "@ashtonmeuser/extract-kit",
   "type": "module",
+  "sideEffects": false,
   "author": "Ashton Meuser",
   "version": "2.0.0",
   "description": "A browser extraction toolkit with composable plugins",

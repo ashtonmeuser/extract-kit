@@ -1,43 +1,40 @@
-import type {
-  ConfigurablePlugin,
-  MarkdownExtraction,
-  Plugin,
-  PluginContext,
-} from "../index.ts";
+import type { MarkdownExtraction } from "../extraction.ts";
+import {
+  isPlugin,
+  type Plugin,
+  type PluginFactory,
+  type PluginOptions,
+} from "../plugin.ts";
 
-async function toMarkdown(
-  context: PluginContext,
-  source: string | Plugin,
-): Promise<MarkdownExtraction[]> {
-  const sources = (await context.extract(source)).filter(
-    (result) => result.kind === "html",
-  );
-  if (!sources.length) return [];
+type MarkdownOptions = PluginOptions & { source: Plugin };
 
-  const { default: TurndownService } = await import("turndown");
-  const converter = new TurndownService({
-    headingStyle: "atx",
-    bulletListMarker: "-",
-    codeBlockStyle: "fenced",
-  });
-  converter.remove(["script", "style", "template", "noscript"]);
+export const markdown: PluginFactory<MarkdownOptions> = ({
+  name = "markdown",
+  source,
+}) => {
+  if (!isPlugin(source))
+    throw new TypeError("Markdown requires an HTML source plugin");
+  return {
+    name,
+    dependencies: [source],
+    async execute(context) {
+      const sources = (await context.extract(source)).filter(
+        (result) => result.kind === "html",
+      );
+      if (!sources.length) return [];
 
-  return sources.flatMap(({ content: html }) => {
-    const content = converter.turndown(html).trim();
-    return content ? [{ kind: "markdown", content }] : [];
-  });
-}
+      const { default: TurndownService } = await import("turndown");
+      const converter = new TurndownService({
+        headingStyle: "atx",
+        bulletListMarker: "-",
+        codeBlockStyle: "fenced",
+      });
+      converter.remove(["script", "style", "template", "noscript"]);
 
-export const markdown: ConfigurablePlugin<{
-  name?: string;
-  source?: string | Plugin;
-}> = {
-  name: "markdown",
-  execute: (context) => toMarkdown(context, "semanticHtml"),
-  configure({ name = "markdown", source = "semanticHtml" }) {
-    return {
-      name,
-      execute: (context) => toMarkdown(context, source),
-    };
-  },
+      return sources.flatMap<MarkdownExtraction>(({ content: html }) => {
+        const content = converter.turndown(html).trim();
+        return content ? [{ kind: "markdown", content }] : [];
+      });
+    },
+  };
 };

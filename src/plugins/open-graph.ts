@@ -1,7 +1,8 @@
-import type { Extraction, Plugin } from "../index.ts";
+import type { Extraction } from "../extraction.ts";
+import type { PluginFactory } from "../plugin.ts";
 
-export const openGraph: Plugin = {
-  name: "openGraph",
+export const openGraph: PluginFactory = ({ name = "openGraph" } = {}) => ({
+  name,
   execute({ document }) {
     function property(name: string) {
       const meta = document.querySelector(
@@ -32,4 +33,4 @@ export const openGraph: Plugin = {
     if (image) results.push({ kind: "image-url", content: image });
     return results;
   },
-};
+});

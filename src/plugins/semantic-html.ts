@@ -1,10 +1,12 @@
-import type { Plugin } from "../index.ts";
+import type { PluginFactory } from "../plugin.ts";
 
 const hidden = "[hidden], [aria-hidden='true' i]";
 const excluded = `aside, nav, footer, ${hidden}`;
 
-export const semanticHtml: Plugin = {
-  name: "semanticHtml",
+export const semanticHtml: PluginFactory = ({
+  name = "semanticHtml",
+} = {}) => ({
+  name,
   async execute({ document }) {
     const mains = Array.from(
       document.querySelectorAll("main, [role='main']"),
@@ -28,4 +30,4 @@ export const semanticHtml: Plugin = {
     const content = sanitizeHtml(visibleRegion.outerHTML);
     return content ? [{ kind: "html", content }] : [];
   },
-};
+});

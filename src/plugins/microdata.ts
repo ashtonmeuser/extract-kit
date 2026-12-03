@@ -1,28 +1,4 @@
-import type { Plugin } from "../index.ts";
-
-function jsonRoots(document: Document): unknown[] {
-  const roots: unknown[] = [];
-  for (const script of document.querySelectorAll("script[type]")) {
-    if (
-      script.getAttribute("type")?.split(";", 1)[0].trim().toLowerCase() !==
-      "application/ld+json"
-    )
-      continue;
-    try {
-      roots.push(JSON.parse(script.textContent ?? ""));
-    } catch {
-      /* A malformed block does not invalidate its siblings. */
-    }
-  }
-  return roots;
-}
-
-export const jsonLd: Plugin = {
-  name: "jsonLd",
-  execute({ document }) {
-    return jsonRoots(document).map((content) => ({ kind: "json", content }));
-  },
-};
+import type { PluginFactory } from "../plugin.ts";
 
 function propertyValue(el: Element, url: string) {
   const attr = valueAttributes[el.localName];
@@ -67,8 +43,8 @@ function microdataBase(document: Document, pageUrl: string) {
   return pageUrl;
 }
 
-export const microdata: Plugin = {
-  name: "microdata",
+export const microdata: PluginFactory = ({ name = "microdata" } = {}) => ({
+  name,
   execute({ document, url }) {
     const base = microdataBase(document, url);
     function read(scope: Element, ancestors: Set<Element>) {
@@ -107,4 +83,4 @@ export const microdata: Plugin = {
       content: read(el, new Set()),
     }));
   },
-};
+});

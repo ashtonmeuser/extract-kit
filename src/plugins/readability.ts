@@ -1,7 +1,8 @@
-import type { Extraction, Plugin } from "../index.ts";
+import type { Extraction } from "../extraction.ts";
+import type { PluginFactory } from "../plugin.ts";
 
-export const readability: Plugin = {
-  name: "readability",
+export const readability: PluginFactory = ({ name = "readability" } = {}) => ({
+  name,
   async execute({ document }) {
     const [
       {
@@ -22,4 +23,4 @@ export const readability: Plugin = {
       results.push({ kind: "json", content: { title: article.title } });
     return results;
   },
-};
+});

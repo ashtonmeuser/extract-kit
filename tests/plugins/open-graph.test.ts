@@ -2,15 +2,17 @@ import { expect, test } from "vitest";
 import { openGraph } from "@ashtonmeuser/extract-kit/plugins";
 import { createKit as create } from "../fixtures.ts";
 
+const plugin = openGraph();
+
 test("Open Graph returns the caption, metadata and image as distinct results", async () => {
   const kit = create(
-    [openGraph],
+    [plugin],
     `
         <meta property="og:description" content="The observatory opens at noon.">
         <meta property="og:title" content="Observatory"><meta name="og:site_name" content="Observatory">
         <meta property="og:type" content="article"><meta property="og:image" content="https://example.com/observatory.jpg">`,
   );
-  expect(await kit.extract(openGraph)).toStrictEqual([
+  expect(await kit.extract(plugin)).toStrictEqual([
     { kind: "text", content: "The observatory opens at noon." },
     {
       kind: "json",
@@ -30,22 +32,21 @@ test("Open Graph can return metadata or an image without a description", async (
     '<meta property="og:image" content="https://example.com/tour.jpg">';
   const metadata = { kind: "json", content: { title: "Observatory" } };
   const photo = { kind: "image-url", content: "https://example.com/tour.jpg" };
-  expect(await create([openGraph], title).extract(openGraph)).toStrictEqual([
+  expect(await create([plugin], title).extract(plugin)).toStrictEqual([
     metadata,
   ]);
-  expect(await create([openGraph], image).extract(openGraph)).toStrictEqual([
+  expect(await create([plugin], image).extract(plugin)).toStrictEqual([photo]);
+  expect(await create([plugin], title + image).extract(plugin)).toStrictEqual([
+    metadata,
     photo,
   ]);
-  expect(
-    await create([openGraph], title + image).extract(openGraph),
-  ).toStrictEqual([metadata, photo]);
 });
 
 test("openGraph returns no results without matching metadata", async () => {
-  expect(await create([openGraph]).extract(openGraph)).toStrictEqual([]);
+  expect(await create([plugin]).extract(plugin)).toStrictEqual([]);
   const blank = create(
-    [openGraph],
+    [plugin],
     '<meta property="og:description" content="   ">',
   );
-  expect(await blank.extract(openGraph)).toStrictEqual([]);
+  expect(await blank.extract(plugin)).toStrictEqual([]);
 });

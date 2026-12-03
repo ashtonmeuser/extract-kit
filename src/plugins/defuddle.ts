@@ -1,40 +1,28 @@
-import type {
-  ConfigurablePlugin,
-  Extraction,
-  PluginContext,
-} from "../index.ts";
+import type { Extraction } from "../extraction.ts";
+import type { PluginFactory, PluginOptions } from "../plugin.ts";
 
-async function executeDefuddle(
-  { document, url }: PluginContext,
-  removeLowScoring: boolean,
-) {
-  const [{ default: Defuddle }, { sanitizeHtml }] = await Promise.all([
-    import("defuddle"),
-    import("../utils.ts"),
-  ]);
-  const article = new Defuddle(document, {
-    url,
-    removeLowScoring,
-    useAsync: false,
-  }).parse();
-  const content = sanitizeHtml(article.content);
-  if (!content) return [];
-  const results: Extraction[] = [{ kind: "html", content }];
-  if (article.title)
-    results.push({ kind: "json", content: { title: article.title } });
-  return results;
-}
+type DefuddleOptions = PluginOptions & { keepLowScoring?: boolean };
 
-export const defuddle: ConfigurablePlugin<{
-  name?: string;
-  keepLowScoring?: boolean;
-}> = {
-  name: "defuddle",
-  execute: (context) => executeDefuddle(context, true),
-  configure({ name = "defuddle", keepLowScoring = false }) {
-    return {
-      name,
-      execute: (context) => executeDefuddle(context, !keepLowScoring),
-    };
+export const defuddle: PluginFactory<DefuddleOptions> = ({
+  name = "defuddle",
+  keepLowScoring = false,
+} = {}) => ({
+  name,
+  async execute({ document, url }) {
+    const [{ default: Defuddle }, { sanitizeHtml }] = await Promise.all([
+      import("defuddle"),
+      import("../utils.ts"),
+    ]);
+    const article = new Defuddle(document, {
+      url,
+      removeLowScoring: !keepLowScoring,
+      useAsync: false,
+    }).parse();
+    const content = sanitizeHtml(article.content);
+    if (!content) return [];
+    const results: Extraction[] = [{ kind: "html", content }];
+    if (article.title)
+      results.push({ kind: "json", content: { title: article.title } });
+    return results;
   },
-};
+});
