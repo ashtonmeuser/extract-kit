@@ -41,7 +41,7 @@ test("a private pipeline can call another pipeline with the same name and reuse 
   const page = markdown({ source: outer });
   const kit = createKit([page], "<h1>Hello</h1>");
   expect(await kit.extract(page)).toEqual(
-    Array(2).fill({ kind: "markdown", content: "# Hello" }),
+    Array(2).fill({ kind: "markdown", source: "markdown", content: "# Hello" }),
   );
   expect(await kit.extract(inner)).toEqual(await kit.extract(raw));
   await expect(kit.extract("pipeline")).rejects.toThrow(

@@ -13,16 +13,25 @@ test("Open Graph returns the caption, metadata and image as distinct results", a
         <meta property="og:type" content="article"><meta property="og:image" content="https://example.com/observatory.jpg">`,
   );
   expect(await kit.extract(plugin)).toStrictEqual([
-    { kind: "text", content: "The observatory opens at noon." },
+    {
+      kind: "text",
+      source: "openGraph",
+      content: "The observatory opens at noon.",
+    },
     {
       kind: "json",
+      source: "openGraph",
       content: {
         title: "Observatory",
         siteName: "Observatory",
         type: "article",
       },
     },
-    { kind: "image-url", content: "https://example.com/observatory.jpg" },
+    {
+      kind: "image-url",
+      source: "openGraph",
+      content: "https://example.com/observatory.jpg",
+    },
   ]);
 });
 
@@ -30,8 +39,16 @@ test("Open Graph can return metadata or an image without a description", async (
   const title = '<meta property="og:title" content="Observatory">';
   const image =
     '<meta property="og:image" content="https://example.com/tour.jpg">';
-  const metadata = { kind: "json", content: { title: "Observatory" } };
-  const photo = { kind: "image-url", content: "https://example.com/tour.jpg" };
+  const metadata = {
+    kind: "json",
+    source: "openGraph",
+    content: { title: "Observatory" },
+  };
+  const photo = {
+    kind: "image-url",
+    source: "openGraph",
+    content: "https://example.com/tour.jpg",
+  };
   expect(await create([plugin], title).extract(plugin)).toStrictEqual([
     metadata,
   ]);

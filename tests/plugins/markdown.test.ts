@@ -20,11 +20,11 @@ test("Markdown converts each nonempty HTML result from its configured source", a
   const page = markdown({ name: "page", source: rawHtml() });
   const kit = create([page, tour], "<h1>Observatory</h1>");
   expect(await kit.extract("page")).toEqual([
-    { kind: "markdown", content: "# Observatory" },
+    { kind: "markdown", source: "page", content: "# Observatory" },
   ]);
   expect(await kit.extract(tour)).toEqual([
-    { kind: "markdown", content: "**Tour**" },
-    { kind: "markdown", content: "Open at noon" },
+    { kind: "markdown", source: "tour", content: "**Tour**" },
+    { kind: "markdown", source: "tour", content: "Open at noon" },
   ]);
   await expect(create([page]).extract(source)).rejects.toThrow(
     "Unregistered plugin instance",
@@ -37,7 +37,7 @@ test("a shared source can be registered implicitly or explicitly in either order
   for (const plugins of [[page], [page, raw], [raw, page]]) {
     const kit = create(plugins, "<pre><code>a\n  b</code></pre>");
     expect(await kit.extract(page)).toEqual([
-      { kind: "markdown", content: "```\na\n  b\n```" },
+      { kind: "markdown", source: "markdown", content: "```\na\n  b\n```" },
     ]);
     if (plugins.includes(raw)) {
       expect(await kit.extract("rawHtml")).toEqual(await kit.extract(raw));
@@ -60,7 +60,7 @@ test("a public name can coincide with a private source name in either order", as
     const kit = create(plugins, "<h1>Article</h1>");
     expect(await kit.extract("rawHtml")).toEqual([]);
     expect(await kit.extract("markdown")).toEqual([
-      { kind: "markdown", content: "# Article" },
+      { kind: "markdown", source: "markdown", content: "# Article" },
     ]);
   }
 });

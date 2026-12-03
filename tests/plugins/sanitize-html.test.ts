@@ -8,7 +8,7 @@ test("sanitizedHtml removes scripts and skips empty pages", async () => {
   const html = "<script>hidden()</script><p>Visible.</p>";
   const kit = create([plugin], html);
   expect(await kit.extract(plugin)).toStrictEqual([
-    { kind: "html", content: "<p>Visible.</p>" },
+    { kind: "html", source: "sanitizedHtml", content: "<p>Visible.</p>" },
   ]);
   expect(await create([plugin]).extract(plugin)).toStrictEqual([]);
 });
@@ -21,6 +21,10 @@ test("sanitizing preserves preformatted whitespace and still removes scripts", a
       "<p>After   pre</p>",
   );
   expect(await kit.extract(plugin)).toStrictEqual([
-    { kind: "html", content: pre + "<p>After pre</p>" },
+    {
+      kind: "html",
+      source: "sanitizedHtml",
+      content: pre + "<p>After pre</p>",
+    },
   ]);
 });

@@ -29,7 +29,7 @@ test("JSON-LD reads scripts without serializing the page", async () => {
     },
   });
   expect(await kit.extract(plugin)).toStrictEqual([
-    { kind: "json", content: value },
+    { kind: "json", source: "jsonLd", content: value },
   ]);
 });
 

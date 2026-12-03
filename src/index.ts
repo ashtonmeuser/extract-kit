@@ -68,11 +68,16 @@ export class ExtractKit implements PluginContext {
         `Plugin dependency cycle: ${path.map(stepName).join(" → ")}`,
       );
 
-    return step.execute({
+    const results = await step.execute({
       document: this.document,
       url: this.url,
       extract: (dependency) => this.#execute(dependency, path),
     });
+    const source = step.name;
+    if (source === undefined) return results;
+    return results.map((result) =>
+      result.source === undefined ? { ...result, source } : result,
+    );
   }
 }
 

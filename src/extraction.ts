@@ -3,6 +3,7 @@
 interface BaseExtraction<K extends string, T> {
   readonly kind: K;
   readonly content: T;
+  readonly source?: string;
 }
 
 // Textual Data

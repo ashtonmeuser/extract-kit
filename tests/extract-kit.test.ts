@@ -13,7 +13,7 @@ test("a plugin reads the document and its default URL", async () => {
   } satisfies Plugin;
   const kit = new ExtractKit({ document, plugins: [title] });
   expect(await kit.extract(title)).toEqual([
-    { kind: "text", content: "Observatory" },
+    { kind: "text", source: "title", content: "Observatory" },
   ]);
   expect(await kit.extract("title")).toEqual(await kit.extract(title));
 });
@@ -34,9 +34,28 @@ test("declared dependencies are reachable transitively", async () => {
   const kit = create([root]);
   for (const target of [root, parent, leaf]) {
     expect(await kit.extract(target)).toEqual([
-      { kind: "text", content: "leaf" },
+      { kind: "text", source: "leaf", content: "leaf" },
     ]);
   }
+});
+
+test("a named parent fills only missing sources from an anonymous plugin", async () => {
+  const batch = [
+    { kind: "text", content: "one" },
+    { kind: "text", content: "two", source: "custom" },
+  ] as const;
+  const anonymous: Plugin = { execute: () => batch };
+  const parent: Plugin = {
+    name: "parent",
+    dependencies: [anonymous],
+    execute: (ctx) => ctx.extract(anonymous),
+  };
+  const kit = create([parent]);
+  expect(await kit.extract(parent)).toStrictEqual([
+    { kind: "text", content: "one", source: "parent" },
+    batch[1],
+  ]);
+  expect((await kit.extract(anonymous))[0]).not.toHaveProperty("source");
 });
 
 test("implicit dependency names are private for both callers and plugins", async () => {
@@ -108,11 +127,17 @@ test("concurrent extractions have independent paths and later calls see document
       (await Promise.all([ctx.extract(body), ctx.extract("body")])).flat(),
   } satisfies Plugin;
   const kit = create([body, both], "before");
-  const expected = Array(2).fill({ kind: "text", content: "before" });
+  const expected = Array(2).fill({
+    kind: "text",
+    source: "body",
+    content: "before",
+  });
   expect(await Promise.all([kit.extract(both), kit.extract("both")])).toEqual([
     expected,
     expected,
   ]);
   kit.document.body.textContent = "after";
-  expect(await kit.extract(body)).toEqual([{ kind: "text", content: "after" }]);
+  expect(await kit.extract(body)).toEqual([
+    { kind: "text", source: "body", content: "after" },
+  ]);
 });

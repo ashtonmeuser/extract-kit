@@ -17,6 +17,7 @@ test("semantic HTML prefers the clear article in main and sanitizes the result",
   expect(await kit.extract(plugin)).toStrictEqual([
     {
       kind: "html",
+      source: "semanticHtml",
       content:
         "<article><h1>Observatory</h1><ul><li>Bring a map</li></ul></article>",
     },
@@ -31,10 +32,14 @@ test("semantic HTML and Markdown omit hidden descendants and preserve the source
   );
   const original = kit.document.documentElement.outerHTML;
   expect(await kit.extract(plugin)).toEqual([
-    { kind: "html", content: "<article><p>Open</p></article>" },
+    {
+      kind: "html",
+      source: "semanticHtml",
+      content: "<article><p>Open</p></article>",
+    },
   ]);
   expect(await kit.extract(page)).toEqual([
-    { kind: "markdown", content: "Open" },
+    { kind: "markdown", source: "markdown", content: "Open" },
   ]);
   expect(kit.document.documentElement.outerHTML).toBe(original);
 });

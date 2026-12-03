@@ -26,6 +26,6 @@ test("anonymous groups can be registered or used as Markdown sources", async () 
   expect(group.name).toBeUndefined();
   expect(await kit.extract(group)).toHaveLength(1);
   expect(await kit.extract(page)).toEqual([
-    { kind: "markdown", content: "# Page" },
+    { kind: "markdown", source: "markdown", content: "# Page" },
   ]);
 });
