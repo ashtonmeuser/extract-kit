@@ -1,5 +1,8 @@
 # extract-kit
 
+[![Release](https://github.com/ashtonmeuser/extract-kit/actions/workflows/release.yml/badge.svg)](https://github.com/ashtonmeuser/extract-kit/actions/workflows/release.yml)
+![NPM Version](https://img.shields.io/npm/v/%40ashtonmeuser%2Fextract-kit)
+
 Extract article content, structured data, and metadata from a DOM document in the browser. Extend with your own extraction methods via a simple plugin system.
 
 ## Installation

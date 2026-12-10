@@ -3,7 +3,7 @@
   "type": "module",
   "sideEffects": false,
   "author": "Ashton Meuser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A browser extraction toolkit with composable plugins",
   "repository": {
     "type": "git",
@@ -53,5 +53,18 @@
   "files": [
     "dist",
     "THIRD_PARTY_NOTICES"
+  ],
+  "keywords": [
+    "scraping",
+    "web-scraping",
+    "content-extraction",
+    "article-extraction",
+    "metadata-extraction",
+    "html-to-markdown",
+    "readability",
+    "structured-data",
+    "json-ld",
+    "open-graph",
+    "microdata"
   ]
 }
