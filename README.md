@@ -29,7 +29,7 @@ const results = await kit.extract(article);
 
 Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin factory accepts an optional `name` string to override its default plugin name. For example, register `markdown({ name: "article", source: readability() })` in `plugins` to call `kit.extract("article")`.
 
-| Factory | Required options | Extraction results |
+| Factory | Options | Extraction results |
 | --- | --- | --- |
 | `jsonLd` | | One JSON result per valid JSON-LD script block |
 | `microdata` | | A JSON result for each top-level Microdata item |
@@ -40,15 +40,21 @@ Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin f
 | `semanticHtml` | | Sanitized HTML from a single article or main region |
 | `readability` | | Article HTML extracted by Mozilla Readability and a title when available |
 | `extractus` | | Article HTML and JSON metadata, plus an image URL when available |
-| `defuddle` | | Article HTML and a title when available. Pass `{ keepLowScoring: true }` to retain low-scoring nodes. |
-| `markdown` | `source: Plugin` producing HTML | A Markdown result for each HTML result that produces nonempty Markdown |
-| `pipeline` | `steps: Plugin` (a single plugin or a group) | The results of the supplied plugin or group, in order |
+| `defuddle` | `keepLowScoring?: boolean` | Article HTML and a title when available. Set `keepLowScoring` to `true` to retain low-scoring nodes. |
+| `markdown` | `source: Plugin` | A Markdown result for each HTML result that produces nonempty Markdown |
+| `pipeline` | `source: Plugin` | Creates a named pipeline from a named or anonymous plugin and returns its results |
 
 ## Pipelines
 
-Use `pipeline.first(...steps)` to try plugins in order and take the entire first nonempty batch. Use `pipeline.all(...steps)` to run every step in order and combine the batches. Groups are anonymous and can be nested. Errors propagate to the caller.
+The `pipeline` plugin combines and transforms extraction results from other plugins. Each helper returns an anonymous (unnamed) plugin that you can pass to another helper or use as the `source` in `pipeline({ name, source })`.
 
-Use `pipeline.filter(step, options)` to keep selected results from a plugin or group. `allow` and `deny` match result kinds. Omit `allow` to consider every kind, or pass `allow: []` to keep none. `deny` takes precedence, and the optional `filter(result)` predicate can narrow the remaining results. Kept results retain their order and source. Put the filter inside `pipeline.first()` to let it fall through when a batch becomes empty.
+- `pipeline.first(...plugins)` tries each plugin in order and returns the entire first nonempty batch.
+- `pipeline.all(...plugins)` runs every plugin in order and combines their batches.
+- `pipeline.filter(plugin, predicate)` keeps the results for which the predicate returns `true`. Put the filter inside `pipeline.first()` to let it fall through when a batch becomes empty.
+- `pipeline.map(plugin, mapper)` returns one extraction per input result. To carry over fields such as `source`, include them in the returned extraction.
+- `pipeline.reduce(plugin, reducer, initial?)` folds results into a single batch. The reducer receives the accumulator as its first argument and returns the next batch. The initial batch defaults to `[]` and is returned when the input is empty.
+
+Callbacks run synchronously in result order and receive the current result, its index, and the input batch. Errors propagate to the caller.
 
 ```ts
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
@@ -63,10 +69,13 @@ import {
 const article = markdown({
   source: pipeline.first(semanticHtml(), readability()),
 });
-const description = pipeline.filter(openGraph(), { allow: ["text"] });
+const description = pipeline.filter(
+  openGraph(),
+  (result) => result.kind === "text",
+);
 const page = pipeline({
   name: "page",
-  steps: pipeline.all(article, description),
+  source: pipeline.all(article, description),
 });
 const kit = new ExtractKit({ document, plugins: [page] });
 
@@ -88,7 +97,7 @@ Check each result’s `kind` to determine how to use its `content`.
 | `image-url`, `audio-url`, `video-url` | A browser `URL` object. Read `content.href` for its string form. The result may also include a `mimetype` field. |
 | `image-data`, `audio-data`, `video-data` | A browser `Blob` |
 
-Each result can also carry a `source`. A named plugin fills in its configured name when a result has no source. Pipelines preserve the source of each result they forward. A converter such as Markdown creates a new result with its own name. Results can remain unattributed when every step is anonymous.
+Each result can also carry a `source`. A named plugin fills in its configured name when a result has no source. Pipelines preserve the source of each result they forward. A converter such as Markdown creates a new result with its own name. Results can remain unattributed when every plugin involved is anonymous.
 
 Import the `Extraction` type from `@ashtonmeuser/extract-kit` for the full union.
 

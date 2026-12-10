@@ -22,7 +22,7 @@ test("nested groups run in order and first returns the entire first nonempty bat
     pipeline.first(pipeline.all(empty, hit), skipped),
     hit,
   );
-  const kit = createKit([pipeline({ steps: plan })]);
+  const kit = createKit([pipeline({ source: plan })]);
   expect((await kit.extract("pipeline")).map((r) => r.content)).toEqual([
     "one",
     "two",
@@ -34,8 +34,8 @@ test("nested groups run in order and first returns the entire first nonempty bat
 
 test("a private pipeline can call another pipeline with the same name and reuse its source", async () => {
   const raw = rawHtml();
-  const inner = pipeline({ steps: pipeline.first(raw) });
-  const outer = pipeline({ steps: pipeline.all(inner, raw) });
+  const inner = pipeline({ source: pipeline.first(raw) });
+  const outer = pipeline({ source: pipeline.all(inner, raw) });
   const page = markdown({ source: outer });
   const kit = createKit([page], "<h1>Hello</h1>");
   expect(await kit.extract(page)).toEqual(
@@ -47,7 +47,7 @@ test("a private pipeline can call another pipeline with the same name and reuse 
   );
   const article = pipeline({
     name: "article",
-    steps: pipeline.all(inner, raw),
+    source: pipeline.all(inner, raw),
   });
   const publicKit = createKit(
     [markdown({ source: article }), article],
@@ -56,7 +56,7 @@ test("a private pipeline can call another pipeline with the same name and reuse 
   expect(await publicKit.extract("article")).toEqual(await kit.extract(outer));
 });
 
-test("filter combines allow, deny, and a predicate in result order", async () => {
+test("filter keeps results selected by a predicate in result order", async () => {
   const step: Plugin = {
     name: "source",
     execute: () => [
@@ -68,25 +68,21 @@ test("filter combines allow, deny, and a predicate in result order", async () =>
     ],
   };
   const considered: string[] = [];
-  const filtered = pipeline.filter(step, {
-    allow: ["text", "html"],
-    deny: ["html"],
-    filter: (result) => {
-      considered.push(result.kind);
-      return result.content !== "skip";
-    },
+  const filtered = pipeline.filter(step, (result) => {
+    considered.push(result.kind);
+    return result.kind === "text" && result.content !== "skip";
   });
   expect(filtered.name).toBeUndefined();
   expect(await createKit([filtered]).extract(filtered)).toEqual([
     { kind: "text", content: "first", source: "source" },
     { kind: "text", content: "last", source: "source" },
   ]);
-  expect(considered).toEqual(["text", "text", "text"]);
+  expect(considered).toEqual(["text", "html", "text", "json", "text"]);
 });
 
 test("first falls through when a filter removes an entire batch", async () => {
   const raw = rawHtml();
-  const blocked = pipeline.filter(raw, { allow: [] });
+  const blocked = pipeline.filter(raw, () => false);
   const fallback = markdown({ source: raw });
   const plan = pipeline.first(blocked, fallback);
   const kit = createKit([plan], "<h1>Hello</h1>");
@@ -95,14 +91,60 @@ test("first falls through when a filter removes an entire batch", async () => {
   ]);
 });
 
+test("map transforms each extraction and reduce combines the mapped results in order", async () => {
+  const step: Plugin = {
+    name: "source",
+    execute: () => [
+      { kind: "text", content: "one" },
+      { kind: "text", content: "two" },
+    ],
+  };
+  const mapped = pipeline.map(step, (result, index, batch) => ({
+    ...result,
+    kind: "text",
+    content: `${index + 1}/${batch.length} ${result.content}`,
+  }));
+  const reduced = pipeline.reduce(mapped, (accumulator, result) => [
+    {
+      kind: "text",
+      content: [
+        ...accumulator.map((item) => item.content),
+        result.content,
+      ].join("\n"),
+    },
+  ]);
+  const kit = createKit([reduced]);
+
+  expect(await kit.extract(mapped)).toEqual([
+    { kind: "text", content: "1/2 one", source: "source" },
+    { kind: "text", content: "2/2 two", source: "source" },
+  ]);
+  expect(await kit.extract(reduced)).toEqual([
+    { kind: "text", content: "1/2 one\n2/2 two" },
+  ]);
+});
+
+test("reduce returns its initial batch when the input is empty", async () => {
+  const empty = pipeline.filter(rawHtml(), () => false);
+  const reducer = () => {
+    throw new Error("Reducer was called for an empty batch");
+  };
+  const initial = [{ kind: "text", content: "seed" }] as const;
+  const seeded = pipeline.reduce(empty, reducer, initial);
+  const unseeded = pipeline.reduce(empty, reducer);
+  const kit = createKit([seeded, unseeded]);
+  expect(await kit.extract(seeded)).toEqual(initial);
+  expect(await kit.extract(unseeded)).toEqual([]);
+});
+
 test("re-entering the same private pipeline instance on an active path reports a cycle", async () => {
   let outer: Plugin;
   const back = {
     name: "back",
     execute: (ctx) => ctx.extract(outer),
   } satisfies Plugin;
-  const inner = pipeline({ steps: back });
-  outer = pipeline({ steps: inner });
+  const inner = pipeline({ source: back });
+  outer = pipeline({ source: inner });
   const root = {
     name: "root",
     execute: (ctx) => ctx.extract(outer),
@@ -121,8 +163,8 @@ test("first propagates a step failure and a pipeline requires a plan", async () 
       throw error;
     },
   } satisfies Plugin;
-  const plan = pipeline({ steps: pipeline.first(broken, rawHtml()) });
+  const plan = pipeline({ source: pipeline.first(broken, rawHtml()) });
   await expect(createKit([plan]).extract(plan)).rejects.toBe(error);
-  // @ts-expect-error A pipeline requires a step at construction.
-  expect(() => pipeline({})).toThrow("Pipeline requires an executable step");
+  // @ts-expect-error A pipeline requires a source at construction.
+  expect(() => pipeline({})).toThrow("Pipeline requires an executable source");
 });

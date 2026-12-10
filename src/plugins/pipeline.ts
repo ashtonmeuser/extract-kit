@@ -29,49 +29,59 @@ const all: GroupBuilder = (...steps) => {
   };
 };
 
-type FilterOptions = {
-  allow?: readonly Extraction["kind"][];
-  deny?: readonly Extraction["kind"][];
-  filter?: (result: Extraction) => boolean;
-};
+type Batch = readonly Extraction[];
+type ResultCallback<T> = (result: Extraction, index: number, batch: Batch) => T;
 
-type FilterBuilder = (step: Plugin, options?: FilterOptions) => Plugin;
-
-const filter: FilterBuilder = (step, { allow, deny, filter: keep } = {}) => {
+function transform(step: Plugin, apply: (batch: Batch) => Batch): Plugin {
   if (!isPlugin(step))
-    throw new TypeError("Filter requires an executable step");
+    throw new TypeError("Pipeline operation requires an executable step");
 
-  const allowed = allow && new Set(allow);
-  const denied = new Set(deny);
   return {
     dependencies: [step],
     async execute(context) {
-      const batch = await context.extract(step);
-      return batch.filter(
-        (result) =>
-          (allowed?.has(result.kind) ?? true) &&
-          !denied.has(result.kind) &&
-          (keep?.(result) ?? true),
-      );
+      return apply(await context.extract(step));
     },
   };
-};
+}
 
-type PipelineOptions = PluginOptions & { steps: Plugin };
+function filter(step: Plugin, f: ResultCallback<boolean>): Plugin {
+  return transform(step, (batch) => batch.filter(f));
+}
+
+function map(step: Plugin, f: ResultCallback<Extraction>): Plugin {
+  return transform(step, (batch) => batch.map(f));
+}
+
+function reduce(
+  step: Plugin,
+  f: (
+    accumulator: Batch,
+    result: Extraction,
+    index: number,
+    batch: Batch,
+  ) => Batch,
+  initial: Batch = [],
+): Plugin {
+  return transform(step, (batch) => batch.reduce(f, [...initial]));
+}
+
+type PipelineOptions = PluginOptions & { source: Plugin };
 
 export function pipeline({
   name = "pipeline",
-  steps,
+  source,
 }: PipelineOptions): Plugin {
-  if (!isPlugin(steps))
-    throw new TypeError("Pipeline requires an executable step");
+  if (!isPlugin(source))
+    throw new TypeError("Pipeline requires an executable source");
   return {
     name,
-    dependencies: [steps],
-    execute: (context) => context.extract(steps),
+    dependencies: [source],
+    execute: (context) => context.extract(source),
   };
 }
 
 pipeline.all = all;
 pipeline.first = first;
 pipeline.filter = filter;
+pipeline.map = map;
+pipeline.reduce = reduce;

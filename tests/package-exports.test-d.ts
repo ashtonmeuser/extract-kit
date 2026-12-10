@@ -10,10 +10,15 @@ import { expectTypeOf, test } from "vitest";
 test("factories and anonymous groups implement the same plugin interface", () => {
   const raw = rawHtml({ name: "html" });
   const group = pipeline.all(pipeline.first(raw), raw);
-  const article = pipeline({ steps: group, name: "article" });
-  const filtered = pipeline.filter(raw, { allow: ["html"] });
+  const article = pipeline({ source: group, name: "article" });
+  const filtered = pipeline.filter(raw, (result) => result.kind === "html");
+  const mapped = pipeline.map(filtered, (result) => result);
+  const reduced = pipeline.reduce(mapped, (batch, result) => [
+    ...batch,
+    result,
+  ]);
   const page = markdown({ source: group });
-  for (const plugin of [raw, group, article, filtered, page])
+  for (const plugin of [raw, group, article, filtered, mapped, reduced, page])
     expectTypeOf(plugin).toEqualTypeOf<Plugin>();
   const kit = new ExtractKit({ document, plugins: [group, page] });
   expectTypeOf(kit.extract(group)).toEqualTypeOf(kit.extract("markdown"));
@@ -23,8 +28,12 @@ test("factories and anonymous groups implement the same plugin interface", () =>
   markdown({ source: rawHtml });
   // @ts-expect-error A name cannot supply a dependency.
   pipeline.first("rawHtml");
-  // @ts-expect-error Lists accept extraction kinds.
-  pipeline.filter(raw, { deny: ["rawHtml"] });
+  // @ts-expect-error A filter requires a predicate callback.
+  pipeline.filter(raw, { allow: ["html"] });
+  // @ts-expect-error A mapper must return an extraction.
+  pipeline.map(raw, (result) => result.content);
+  // @ts-expect-error A reducer must return a batch of extractions.
+  pipeline.reduce(raw, (_batch, result) => result);
   // @ts-expect-error Names must be strings when provided.
   rawHtml({ name: 5 });
 });
@@ -46,10 +55,10 @@ test("factory options can be omitted only when every option is optional", () => 
   headings({ name: "titles", selector: "h1" });
   expectTypeOf(rawHtml()).toEqualTypeOf<Plugin>();
   expectTypeOf(pipeline).toExtend<
-    PluginFactory<PluginOptions & { steps: Plugin }>
+    PluginFactory<PluginOptions & { source: Plugin }>
   >();
   // @ts-expect-error The required source makes the entire options argument required.
   markdown();
-  // @ts-expect-error The required steps make the entire options argument required.
+  // @ts-expect-error The required source makes the entire options argument required.
   pipeline();
 });

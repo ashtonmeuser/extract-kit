@@ -8,7 +8,7 @@ test("factory defaults and explicit names resolve to their registered instances"
     raw,
     rawHtml({ name: "" }),
     markdown({ source: raw }),
-    pipeline({ steps: raw }),
+    pipeline({ source: raw }),
   ];
   const kit = createKit(plugins, "<h1>Page</h1>");
   for (const [i, name] of ["rawHtml", "", "markdown", "pipeline"].entries()) {
