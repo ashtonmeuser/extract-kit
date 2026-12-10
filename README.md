@@ -31,16 +31,16 @@ Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin f
 
 | Factory | Options | Extraction results |
 | --- | --- | --- |
-| `jsonLd` | | One JSON result per valid JSON-LD script block |
-| `microdata` | | A JSON result for each top-level Microdata item |
-| `microformats` | | Microformats entries and link relations in a JSON result |
-| `openGraph` | | A text description, JSON metadata, and an image URL, depending on the tags present |
+| `jsonLd` | | One `data` result containing the parsed value of each valid JSON-LD script block |
+| `microdata` | | A `data` result for each top-level Microdata item |
+| `microformats` | | Microformats entries and link relations in a `data` result |
+| `openGraph` | | A text description, metadata as a `data` result, and an image URL, depending on the tags present |
 | `rawHtml` | | The full document HTML |
 | `sanitizedHtml` | | Sanitized page HTML |
 | `semanticHtml` | | Sanitized HTML from a single article or main region |
-| `readability` | | Article HTML extracted by Mozilla Readability and a title when available |
-| `extractus` | | Article HTML and JSON metadata, plus an image URL when available |
-| `defuddle` | `keepLowScoring?: boolean` | Article HTML and a title when available. Set `keepLowScoring` to `true` to retain low-scoring nodes. |
+| `readability` | | Article HTML extracted by Mozilla Readability and a `data` result with the title when available |
+| `extractus` | | Article HTML, metadata as a `data` result, and an image URL when available |
+| `defuddle` | `keepLowScoring?: boolean` | Article HTML and a `data` result with the title when available. Set `keepLowScoring` to `true` to retain low-scoring nodes. |
 | `markdown` | `source: Plugin` | A Markdown result for each HTML result that produces nonempty Markdown |
 | `pipeline` | `source: Plugin` | Creates a named pipeline from a named or anonymous plugin and returns its results |
 
@@ -92,8 +92,8 @@ Check each result’s `kind` to determine how to use its `content`.
 
 | `kind` | `content` |
 | --- | --- |
-| `text`, `html`, `markdown` | A string in the indicated format |
-| `json` | A JSON value whose shape depends on the plugin, typed as `unknown` by default |
+| `text`, `html`, `markdown`, `json` | A string in the indicated format |
+| `data` | A JavaScript value. `DataExtraction<T>` lets a plugin describe the shape of `content`, which defaults to `unknown`. |
 | `image-url`, `audio-url`, `video-url` | A browser `URL` object. Read `content.href` for its string form. The result may also include a `mimetype` field. |
 | `image-data`, `audio-data`, `video-data` | A browser `Blob` |
 
