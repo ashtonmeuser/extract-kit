@@ -22,7 +22,7 @@ export const defuddle: PluginFactory<DefuddleOptions> = ({
     if (!content) return [];
     const results: Extraction[] = [{ kind: "html", content }];
     if (article.title)
-      results.push({ kind: "json", content: { title: article.title } });
+      results.push({ kind: "data", content: { title: article.title } });
     return results;
   },
 });

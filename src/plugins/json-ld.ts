@@ -20,6 +20,6 @@ function jsonRoots(document: Document): unknown[] {
 export const jsonLd: PluginFactory = ({ name = "jsonLd" } = {}) => ({
   name,
   execute({ document }) {
-    return jsonRoots(document).map((content) => ({ kind: "json", content }));
+    return jsonRoots(document).map((content) => ({ kind: "data", content }));
   },
 });

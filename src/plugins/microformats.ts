@@ -11,7 +11,7 @@ export const microformats: PluginFactory = ({
     const { mf2 } = await import("microformats-parser");
     const parsed = mf2(html, { baseUrl: url });
     return parsed.items.length || Object.keys(parsed.rels).length
-      ? [{ kind: "json", content: parsed }]
+      ? [{ kind: "data", content: parsed }]
       : [];
   },
 });

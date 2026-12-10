@@ -19,7 +19,7 @@ export const extractus: PluginFactory = ({ name = "extractus" } = {}) => ({
     const { title, author, description, image } = article;
     const results: Extraction[] = [
       { kind: "html", content: body },
-      { kind: "json", content: { title, author, description } },
+      { kind: "data", content: { title, author, description } },
     ];
     const imageUrl = sanitizeUrl(image, url);
     if (imageUrl) results.push({ kind: "image-url", content: imageUrl });

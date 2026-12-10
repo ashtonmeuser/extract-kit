@@ -79,7 +79,7 @@ export const microdata: PluginFactory = ({ name = "microdata" } = {}) => ({
     }
     const roots = document.querySelectorAll("[itemscope]:not([itemprop])");
     return Array.from(roots, (el) => ({
-      kind: "json",
+      kind: "data",
       content: read(el, new Set()),
     }));
   },

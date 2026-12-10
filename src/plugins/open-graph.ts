@@ -23,7 +23,7 @@ export const openGraph: PluginFactory = ({ name = "openGraph" } = {}) => ({
       type = property("type");
     if (title || siteName || type)
       results.push({
-        kind: "json",
+        kind: "data",
         content: {
           ...(title && { title }),
           ...(siteName && { siteName }),

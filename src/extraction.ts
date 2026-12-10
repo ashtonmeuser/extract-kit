@@ -16,7 +16,9 @@ export type MarkdownExtraction = BaseExtraction<"markdown", string>;
 
 // Structured Data
 
-export type JsonExtraction<T = unknown> = BaseExtraction<"json", T>;
+export type DataExtraction<T = unknown> = BaseExtraction<"data", T>;
+
+export type JsonExtraction = BaseExtraction<"json", string>;
 
 // Media Data
 
@@ -43,6 +45,7 @@ export type VideoUrlExtraction = MediaUrlExtraction<"video-url">;
 export type Extraction =
   | TextExtraction
   | HtmlExtraction
+  | DataExtraction
   | JsonExtraction
   | MarkdownExtraction
   | ImageUrlExtraction
