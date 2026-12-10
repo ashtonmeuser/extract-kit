@@ -33,6 +33,17 @@ test("JSON-LD reads scripts without serializing the page", async () => {
   ]);
 });
 
+test("JSON-LD normalizes the media type and ignores other script types", async () => {
+  const kit = create(
+    [plugin],
+    `<script type="application/json">{"ignored":true}</script>
+     <script type=" Application/LD+JSON ; charset=utf-8">{"name":"Pat"}</script>`,
+  );
+  expect(await kit.extract(plugin)).toStrictEqual([
+    { kind: "data", source: "jsonLd", content: { name: "Pat" } },
+  ]);
+});
+
 test("jsonLd returns no results without matching metadata", async () => {
   expect(await create([plugin]).extract(plugin)).toStrictEqual([]);
 });

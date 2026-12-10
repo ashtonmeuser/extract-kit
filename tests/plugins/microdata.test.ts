@@ -38,6 +38,22 @@ test("an itemref can supply a nested item outside its parent scope", async () =>
   ]);
 });
 
+test("Microdata preserves an item's itemid as @id", async () => {
+  const id = "https://example.com/people/pat";
+  const kit = create(
+    [plugin],
+    `<div itemscope itemtype="https://schema.org/Person" itemid="${id}">
+      <span itemprop="name">Pat</span>
+    </div>`,
+  );
+  const [result] = await kit.extract(plugin);
+  expect(result.content).toEqual({
+    "@type": ["https://schema.org/Person"],
+    "@id": id,
+    name: "Pat",
+  });
+});
+
 test("Microdata resolves fetched HTML against its source URL", async () => {
   const parsed = new DOMParser().parseFromString(
     '<div itemscope><a itemprop="url" href="tour">Tour</a></div>',

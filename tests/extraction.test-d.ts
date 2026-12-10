@@ -1,4 +1,8 @@
-import type { DataExtraction, Extraction } from "@ashtonmeuser/extract-kit";
+import type {
+  DataExtraction,
+  Extraction,
+  JsonExtraction,
+} from "@ashtonmeuser/extract-kit";
 import { expectTypeOf, test } from "vitest";
 
 test("extraction kinds determine the content type", () => {
@@ -20,4 +24,11 @@ test("data extractions preserve a plugin's payload type", () => {
   type Recipe = { title: string; servings: number };
   expectTypeOf<DataExtraction<Recipe>["content"]>().toEqualTypeOf<Recipe>();
   expectTypeOf<DataExtraction<Recipe>>().toExtend<Extraction>();
+});
+
+test("JSON extractions are the string-valued JSON variant", () => {
+  expectTypeOf<JsonExtraction["content"]>().toEqualTypeOf<string>();
+  expectTypeOf<JsonExtraction>().toEqualTypeOf<
+    Extract<Extraction, { kind: "json" }>
+  >();
 });

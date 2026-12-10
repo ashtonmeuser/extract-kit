@@ -18,6 +18,41 @@ test("a plugin reads the document and its default URL", async () => {
   expect(await kit.extract("title")).toEqual(await kit.extract(title));
 });
 
+test("JSON text and structured data keep their original contents", async () => {
+  const encoded = '{ "title": "Observatory" }';
+  const data = { title: "Observatory" };
+  const metadata = {
+    name: "metadata",
+    execute: () => [
+      { kind: "json", content: encoded },
+      { kind: "data", content: data },
+    ],
+  } satisfies Plugin;
+
+  expect(await create([metadata]).extract(metadata)).toStrictEqual([
+    { kind: "json", content: encoded, source: "metadata" },
+    { kind: "data", content: data, source: "metadata" },
+  ]);
+});
+
+test("registration rejects a plugin without an executable method", () => {
+  // @ts-expect-error Simulate an invalid plugin from JavaScript.
+  expect(() => create([{ name: "article" }])).toThrow(
+    new TypeError("Expected an executable plugin"),
+  );
+});
+
+test("registration rejects a dependency without an executable method", () => {
+  const plugin: Plugin = {
+    // @ts-expect-error Simulate an invalid dependency from JavaScript.
+    dependencies: [{ name: "leaf" }],
+    execute: () => [],
+  };
+  expect(() => create([plugin])).toThrow(
+    new TypeError("Expected an executable dependency"),
+  );
+});
+
 test("declared dependencies are reachable transitively", async () => {
   const leaf = {
     name: "leaf",

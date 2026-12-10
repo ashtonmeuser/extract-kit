@@ -91,6 +91,13 @@ test("first falls through when a filter removes an entire batch", async () => {
   ]);
 });
 
+test("a pipeline operation rejects a plugin factory passed as a step", () => {
+  // @ts-expect-error Simulate a JavaScript caller passing the factory without calling it.
+  expect(() => pipeline.filter(rawHtml, () => true)).toThrow(
+    new TypeError("Pipeline operation requires an executable step"),
+  );
+});
+
 test("map transforms each extraction and reduce combines the mapped results in order", async () => {
   const step: Plugin = {
     name: "source",
