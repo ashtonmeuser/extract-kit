@@ -41,7 +41,8 @@ Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin f
 | `readability` | | Article HTML extracted by Mozilla Readability and a `data` result with the title when available |
 | `extractus` | | Article HTML, metadata as a `data` result, and an image URL when available |
 | `defuddle` | `keepLowScoring?: boolean` | Article HTML and a `data` result with the title when available. Set `keepLowScoring` to `true` to retain low-scoring nodes. |
-| `markdown` | `source: Plugin` | A Markdown result for each HTML result that produces nonempty Markdown |
+| `markdown` | `source: Plugin` | A `markdown` result for each `html` result from the source that produces nonempty Markdown |
+| `json` | `source: Plugin` | A `json` result for each `data` result from the source |
 | `pipeline` | `source: Plugin` | Creates a named pipeline from a named or anonymous plugin and returns its results |
 
 ## Pipelines

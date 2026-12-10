@@ -4,7 +4,12 @@ import {
   type PluginFactory,
   type PluginOptions,
 } from "@ashtonmeuser/extract-kit";
-import { markdown, pipeline, rawHtml } from "@ashtonmeuser/extract-kit/plugins";
+import {
+  json,
+  markdown,
+  pipeline,
+  rawHtml,
+} from "@ashtonmeuser/extract-kit/plugins";
 import { expectTypeOf, test } from "vitest";
 
 test("factories and anonymous groups implement the same plugin interface", () => {
@@ -57,8 +62,13 @@ test("factory options can be omitted only when every option is optional", () => 
   expectTypeOf(pipeline).toExtend<
     PluginFactory<PluginOptions & { source: Plugin }>
   >();
+  expectTypeOf(json).toExtend<
+    PluginFactory<PluginOptions & { source: Plugin }>
+  >();
   // @ts-expect-error The required source makes the entire options argument required.
   markdown();
+  // @ts-expect-error The required source makes the entire options argument required.
+  json();
   // @ts-expect-error The required source makes the entire options argument required.
   pipeline();
 });
