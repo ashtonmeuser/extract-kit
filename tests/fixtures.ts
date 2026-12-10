@@ -27,7 +27,7 @@ export async function expectSanitizedArticle(plugin: Plugin) {
   expect(results[0].content).toContain(paragraph);
   expect(results[0].content).not.toMatch(/tracking\(\)/);
   expect(
-    results.find((result) => result.kind === "json")?.content,
+    results.find((result) => result.kind === "data")?.content,
   ).toMatchObject({ title });
   return results;
 }

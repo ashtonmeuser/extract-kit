@@ -40,7 +40,7 @@ test("Extractus returns article HTML and metadata when there is no image", async
   );
 
   const results = await kit.extract(plugin);
-  expect(results.map((result) => result.kind)).toStrictEqual(["html", "json"]);
+  expect(results.map((result) => result.kind)).toStrictEqual(["html", "data"]);
   expect(results[0].kind).toBe("html");
   expect(results[0].content).toMatch(/offers tours of the main telescope/);
   const metadata = results[1].content;

@@ -19,7 +19,7 @@ test("Open Graph returns the caption, metadata and image as distinct results", a
       content: "The observatory opens at noon.",
     },
     {
-      kind: "json",
+      kind: "data",
       source: "openGraph",
       content: {
         title: "Observatory",
@@ -39,7 +39,7 @@ test("Open Graph can return metadata or an image without a description", async (
   const title = '<meta property="og:title" content="Observatory">';
   const image = '<meta property="og:image" content="/tour.jpg">';
   const metadata = {
-    kind: "json",
+    kind: "data",
     source: "openGraph",
     content: { title: "Observatory" },
   };

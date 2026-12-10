@@ -15,7 +15,7 @@ test("Microformats returns structured entries with nested authors and resolved l
         </article>`,
   );
   const [result] = await kit.extract(plugin);
-  expect(result.kind).toBe("json");
+  expect(result.kind).toBe("data");
   expect(result.content).toStrictEqual({
     rels: {},
     "rel-urls": {},

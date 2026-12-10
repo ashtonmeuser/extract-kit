@@ -31,7 +31,7 @@ test("an itemref can supply a nested item outside its parent scope", async () =>
   );
   expect(await kit.extract(plugin)).toEqual([
     {
-      kind: "json",
+      kind: "data",
       source: "microdata",
       content: { name: "Soup", author: { name: "Pat" } },
     },
@@ -51,7 +51,7 @@ test("Microdata resolves fetched HTML against its source URL", async () => {
   expect(parsed.baseURI).toBe(document.URL);
   expect(await kit.extract(plugin)).toEqual([
     {
-      kind: "json",
+      kind: "data",
       source: "microdata",
       content: { url: "https://source.example/articles/tour" },
     },

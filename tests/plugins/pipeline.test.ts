@@ -63,7 +63,7 @@ test("filter keeps results selected by a predicate in result order", async () =>
       { kind: "text", content: "first" },
       { kind: "html", content: "<p>Denied</p>" },
       { kind: "text", content: "skip" },
-      { kind: "json", content: {} },
+      { kind: "data", content: {} },
       { kind: "text", content: "last" },
     ],
   };
@@ -77,7 +77,7 @@ test("filter keeps results selected by a predicate in result order", async () =>
     { kind: "text", content: "first", source: "source" },
     { kind: "text", content: "last", source: "source" },
   ]);
-  expect(considered).toEqual(["text", "html", "text", "json", "text"]);
+  expect(considered).toEqual(["text", "html", "text", "data", "text"]);
 });
 
 test("first falls through when a filter removes an entire batch", async () => {
