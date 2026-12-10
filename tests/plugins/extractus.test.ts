@@ -10,7 +10,7 @@ test("Extractus returns sanitized article content, title and image", async () =>
   expect(results.find((result) => result.kind === "image-url")).toStrictEqual({
     kind: "image-url",
     source: "extractus",
-    content: "https://example.com/observatory.jpg",
+    content: new URL("https://example.com/observatory.jpg"),
   });
 });
 

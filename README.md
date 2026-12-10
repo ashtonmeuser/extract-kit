@@ -85,7 +85,7 @@ Check each result’s `kind` to determine how to use its `content`.
 | --- | --- |
 | `text`, `html`, `markdown` | A string in the indicated format |
 | `json` | A JSON value whose shape depends on the plugin, typed as `unknown` by default |
-| `image-url`, `audio-url`, `video-url` | A URL string. The result may also include a `mimetype` field. |
+| `image-url`, `audio-url`, `video-url` | A browser `URL` object. Read `content.href` for its string form. The result may also include a `mimetype` field. |
 | `image-data`, `audio-data`, `video-data` | A browser `Blob` |
 
 Each result can also carry a `source`. A named plugin fills in its configured name when a result has no source. Pipelines preserve the source of each result they forward. A converter such as Markdown creates a new result with its own name. Results can remain unattributed when every step is anonymous.

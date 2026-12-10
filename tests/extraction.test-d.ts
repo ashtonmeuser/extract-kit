@@ -10,7 +10,8 @@ test("extraction kinds determine the content type", () => {
   expectTypeOf<Extraction["kind"]>().toEqualTypeOf<
     TextKind | MediaUrlKind | BinaryKind | "json"
   >();
-  expectTypeOf<Content<TextKind | MediaUrlKind>>().toEqualTypeOf<string>();
+  expectTypeOf<Content<TextKind>>().toEqualTypeOf<string>();
+  expectTypeOf<Content<MediaUrlKind>>().toEqualTypeOf<URL>();
   expectTypeOf<Content<BinaryKind>>().toEqualTypeOf<Blob>();
   expectTypeOf<Content<"json">>().toEqualTypeOf<unknown>();
 });

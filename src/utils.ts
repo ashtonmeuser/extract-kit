@@ -32,3 +32,15 @@ function compactHtml(content: string) {
   } while (content !== previous);
   return content.replace(/\s+/g, " ");
 }
+
+export function sanitizeUrl(
+  url: string | undefined,
+  base?: string | URL | undefined,
+): URL | undefined {
+  if (!url?.trim()) return;
+  try {
+    return new URL(url, base);
+  } catch {
+    return;
+  }
+}

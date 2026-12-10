@@ -28,15 +28,15 @@ export type VideoExtraction = BaseExtraction<"video-data", Blob>;
 
 // Media URLs
 
-interface MediaUrlExtraction<K extends string, T> extends BaseExtraction<K, T> {
+interface MediaUrlExtraction<K extends string> extends BaseExtraction<K, URL> {
   readonly mimetype?: string;
 }
 
-export type ImageUrlExtraction = MediaUrlExtraction<"image-url", string>;
+export type ImageUrlExtraction = MediaUrlExtraction<"image-url">;
 
-export type AudioUrlExtraction = MediaUrlExtraction<"audio-url", string>;
+export type AudioUrlExtraction = MediaUrlExtraction<"audio-url">;
 
-export type VideoUrlExtraction = MediaUrlExtraction<"video-url", string>;
+export type VideoUrlExtraction = MediaUrlExtraction<"video-url">;
 
 // Union Type
 

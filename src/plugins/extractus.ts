@@ -1,5 +1,6 @@
 import type { Extraction } from "../extraction.ts";
 import type { PluginFactory } from "../plugin.ts";
+import { sanitizeUrl } from "../utils.ts";
 
 export const extractus: PluginFactory = ({ name = "extractus" } = {}) => ({
   name,
@@ -20,7 +21,8 @@ export const extractus: PluginFactory = ({ name = "extractus" } = {}) => ({
       { kind: "html", content: body },
       { kind: "json", content: { title, author, description } },
     ];
-    if (image) results.push({ kind: "image-url", content: image });
+    const imageUrl = sanitizeUrl(image, url);
+    if (imageUrl) results.push({ kind: "image-url", content: imageUrl });
     return results;
   },
 });

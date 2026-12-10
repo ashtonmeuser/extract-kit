@@ -1,9 +1,10 @@
 import type { Extraction } from "../extraction.ts";
 import type { PluginFactory } from "../plugin.ts";
+import { sanitizeUrl } from "../utils.ts";
 
 export const openGraph: PluginFactory = ({ name = "openGraph" } = {}) => ({
   name,
-  execute({ document }) {
+  execute({ document, url }) {
     function property(name: string) {
       const meta = document.querySelector(
         `meta[property="og:${name}"], meta[name="og:${name}"]`,
@@ -29,8 +30,8 @@ export const openGraph: PluginFactory = ({ name = "openGraph" } = {}) => ({
           ...(type && { type }),
         },
       });
-    const image = property("image");
-    if (image) results.push({ kind: "image-url", content: image });
+    const imageUrl = sanitizeUrl(property("image"), url);
+    if (imageUrl) results.push({ kind: "image-url", content: imageUrl });
     return results;
   },
 });
