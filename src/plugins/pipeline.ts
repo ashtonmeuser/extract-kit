@@ -3,7 +3,7 @@ import { isPlugin, type Plugin, type PluginOptions } from "../plugin.ts";
 
 type GroupBuilder = (...steps: [Plugin, ...Plugin[]]) => Plugin;
 
-export const first: GroupBuilder = (...steps) => {
+const first: GroupBuilder = (...steps) => {
   return {
     dependencies: Object.freeze(steps),
     async execute(context) {
@@ -16,7 +16,7 @@ export const first: GroupBuilder = (...steps) => {
   };
 };
 
-export const all: GroupBuilder = (...steps) => {
+const all: GroupBuilder = (...steps) => {
   return {
     dependencies: Object.freeze(steps),
     async execute(context) {
@@ -25,6 +25,34 @@ export const all: GroupBuilder = (...steps) => {
         for (const result of await context.extract(step)) results.push(result);
       }
       return results;
+    },
+  };
+};
+
+type FilterOptions = {
+  allow?: readonly Extraction["kind"][];
+  deny?: readonly Extraction["kind"][];
+  filter?: (result: Extraction) => boolean;
+};
+
+type FilterBuilder = (step: Plugin, options?: FilterOptions) => Plugin;
+
+const filter: FilterBuilder = (step, { allow, deny, filter: keep } = {}) => {
+  if (!isPlugin(step))
+    throw new TypeError("Filter requires an executable step");
+
+  const allowed = allow && new Set(allow);
+  const denied = new Set(deny);
+  return {
+    dependencies: [step],
+    async execute(context) {
+      const batch = await context.extract(step);
+      return batch.filter(
+        (result) =>
+          (allowed?.has(result.kind) ?? true) &&
+          !denied.has(result.kind) &&
+          (keep?.(result) ?? true),
+      );
     },
   };
 };
@@ -46,3 +74,4 @@ export function pipeline({
 
 pipeline.all = all;
 pipeline.first = first;
+pipeline.filter = filter;

@@ -1,7 +1,7 @@
 // Separate side-effect-free modules let bundlers omit unused plugins and their dependencies.
 export { rawHtml } from "./raw-html.ts";
 export { markdown } from "./markdown.ts";
-export { all, first, pipeline } from "./pipeline.ts";
+export { pipeline } from "./pipeline.ts";
 export { jsonLd } from "./json-ld.ts";
 export { microdata } from "./microdata.ts";
 export { openGraph } from "./open-graph.ts";

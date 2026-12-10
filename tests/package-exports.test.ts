@@ -29,3 +29,11 @@ test("anonymous groups can be registered or used as Markdown sources", async () 
     { kind: "markdown", source: "markdown", content: "# Page" },
   ]);
 });
+
+test("pipeline helpers are exposed through pipeline", async () => {
+  const plugins = await import("@ashtonmeuser/extract-kit/plugins");
+  for (const name of ["first", "all", "filter"] as const) {
+    expect(plugins).not.toHaveProperty(name);
+    expect(typeof pipeline[name]).toBe("function");
+  }
+});

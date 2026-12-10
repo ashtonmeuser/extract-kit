@@ -45,6 +45,8 @@ Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin f
 
 Use `pipeline.first(...steps)` to try plugins in order and take the entire first nonempty batch. Use `pipeline.all(...steps)` to run every step in order and combine the batches. Groups are anonymous and can be nested. Errors propagate to the caller.
 
+Use `pipeline.filter(step, options)` to keep selected results from a plugin or group. `allow` and `deny` match result kinds. Omit `allow` to consider every kind, or pass `allow: []` to keep none. `deny` takes precedence, and the optional `filter(result)` predicate can narrow the remaining results. Kept results retain their order and source. Put the filter inside `pipeline.first()` to let it fall through when a batch becomes empty.
+
 ```ts
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
 import {
@@ -55,14 +57,20 @@ import {
   semanticHtml,
 } from "@ashtonmeuser/extract-kit/plugins";
 
-const article = markdown({ source: pipeline.first(semanticHtml(), readability()) });
-const page = pipeline({ name: "page", steps: pipeline.all(article, openGraph()) });
+const article = markdown({
+  source: pipeline.first(semanticHtml(), readability()),
+});
+const description = pipeline.filter(openGraph(), { allow: ["text"] });
+const page = pipeline({
+  name: "page",
+  steps: pipeline.all(article, description),
+});
 const kit = new ExtractKit({ document, plugins: [page] });
 
 const results = await kit.extract("page");
 ```
 
-This tries semantic HTML first and falls back to Readability if the first batch is empty. Markdown converts the chosen source’s HTML. The pipeline then appends any Open Graph results. You can also call `kit.extract(article)` by instance. To expose `"markdown"` as a public name, also register the `article` plugin i.e. `new ExtractKit({ document, plugins: [article, page] })`.
+This tries semantic HTML first and falls back to Readability if the first batch is empty. Markdown converts the chosen source’s HTML. The pipeline then appends the Open Graph description when available. You can also call `kit.extract(article)` by instance. To expose `"markdown"` as a public name, also register the `article` plugin with `new ExtractKit({ document, plugins: [article, page] })`.
 
 ## Results
 

@@ -11,8 +11,9 @@ test("factories and anonymous groups implement the same plugin interface", () =>
   const raw = rawHtml({ name: "html" });
   const group = pipeline.all(pipeline.first(raw), raw);
   const article = pipeline({ steps: group, name: "article" });
+  const filtered = pipeline.filter(raw, { allow: ["html"] });
   const page = markdown({ source: group });
-  for (const plugin of [raw, group, article, page])
+  for (const plugin of [raw, group, article, filtered, page])
     expectTypeOf(plugin).toEqualTypeOf<Plugin>();
   const kit = new ExtractKit({ document, plugins: [group, page] });
   expectTypeOf(kit.extract(group)).toEqualTypeOf(kit.extract("markdown"));
@@ -22,6 +23,8 @@ test("factories and anonymous groups implement the same plugin interface", () =>
   markdown({ source: rawHtml });
   // @ts-expect-error A name cannot supply a dependency.
   pipeline.first("rawHtml");
+  // @ts-expect-error Lists accept extraction kinds.
+  pipeline.filter(raw, { deny: ["rawHtml"] });
   // @ts-expect-error Names must be strings when provided.
   rawHtml({ name: 5 });
 });
