@@ -1,4 +1,4 @@
-name: Publish package
+name: Stage package
 
 on:
   push:
@@ -11,19 +11,19 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 'lts/*'
           registry-url: https://registry.npmjs.org
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.25.0
       - name: Check release version
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
-      - run: pnpm install --frozen-lockfile
+      - uses: pnpm/setup@v3
+        with:
+          version: '12.x'
+          require-lockfile: true
       - name: Build and pack
         run: npm pack --pack-destination "$RUNNER_TEMP"
       - run: pnpm exec vitest run
-      - name: Publish tested package
-        run: npm publish "$RUNNER_TEMP/ashtonmeuser-extract-kit-${GITHUB_REF_NAME#v}.tgz"
+      - name: Stage tested package for approval
+        run: npm stage publish "$RUNNER_TEMP/ashtonmeuser-extract-kit-${GITHUB_REF_NAME#v}.tgz"
