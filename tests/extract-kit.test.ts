@@ -176,3 +176,30 @@ test("concurrent extractions have independent paths and later calls see document
     { kind: "text", source: "body", content: "after" },
   ]);
 });
+
+test("suppressErrors is scoped to one extraction and defaults to false", async () => {
+  const failure = new Error("parser failure");
+  const broken: Plugin = {
+    name: "broken",
+    async execute() {
+      throw failure;
+    },
+  };
+  const kit = create([broken]);
+  const suppressed = kit.extract("broken", true);
+  await expect(kit.extract(broken)).rejects.toBe(failure);
+  await expect(suppressed).resolves.toEqual([]);
+  await expect(kit.extract("broken", false)).rejects.toBe(failure);
+});
+
+test("suppressed lookups and cycles return an empty batch", async () => {
+  const cycle: Plugin = {
+    name: "cycle",
+    execute: (ctx) => ctx.extract("cycle"),
+  };
+  const kit = create([cycle]);
+  await expect(kit.extract("missing", true)).resolves.toEqual([]);
+  await expect(kit.extract({ execute: () => [] }, true)).resolves.toEqual([]);
+  await expect(kit.extract(cycle, true)).resolves.toEqual([]);
+  await expect(kit.extract(cycle)).rejects.toThrow("cycle → cycle");
+});

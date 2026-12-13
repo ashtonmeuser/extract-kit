@@ -62,7 +62,7 @@ The `pipeline` plugin combines and transforms extraction results from other plug
 - `pipeline.map(plugin, mapper)` returns one extraction per input result. To carry over fields such as `source`, include them in the returned extraction.
 - `pipeline.reduce(plugin, reducer, initial?)` folds results into a single batch. The reducer receives the accumulator as its first argument and returns the next batch. The initial batch defaults to `[]` and is returned when the input is empty.
 
-Callbacks run synchronously in result order and receive the current result, its index, and the input batch. Errors propagate to the caller.
+Callbacks run synchronously in result order and receive the current result, its index, and the input batch. Errors propagate to the caller by default.
 
 ```ts
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
@@ -94,7 +94,15 @@ This tries semantic HTML first and falls back to Readability if the first batch 
 
 ## Results
 
-`kit.extract(plugin)` and `kit.extract(name)` return a `Promise<readonly Extraction[]>`. Pass any reachable plugin instance or the name of an explicitly registered plugin. An empty array means the plugin found nothing. The promise rejects for an unregistered target, an extraction cycle, or a plugin error.
+`kit.extract(plugin)` and `kit.extract(name)` return a `Promise<readonly Extraction[]>`. Pass any reachable plugin instance or the name of an explicitly registered plugin. By default, an empty array means the plugin found nothing. The promise rejects for an unregistered target, an extraction cycle, or a plugin error.
+
+Pass `true` as the optional second argument (`suppressErrors`, default `false`) to treat each failed extraction as an empty batch.
+
+```ts
+const results = await kit.extract("page", true);
+```
+
+The setting applies to this call and all its nested `context.extract()` calls. If a step fails, `pipeline.first()` tries the next step and `pipeline.all()` keeps the other steps’ results. Suppression also covers lookup errors and dependency cycles. Leave it off when diagnosing a pipeline. Invalid registrations still throw when constructing the kit.
 
 Check each result’s `kind` to determine how to use its `content`.
 

@@ -48,13 +48,25 @@ export class ExtractKit implements PluginContext {
     }
   }
 
-  extract(target: string | Plugin) {
-    return this.#execute(target, []);
+  extract(target: string | Plugin, suppressErrors = false) {
+    return this.#extract(target, [], suppressErrors);
+  }
+
+  // Suppress at each call boundary so a failed dependency is an empty batch
+  // for its caller and sibling steps can still run.
+  #extract(
+    target: string | Plugin,
+    parents: readonly Plugin[],
+    suppressErrors: boolean,
+  ): Promise<readonly Extraction[]> {
+    const results = this.#execute(target, parents, suppressErrors);
+    return suppressErrors ? results.catch(() => []) : results;
   }
 
   async #execute(
     target: string | Plugin,
     parents: readonly Plugin[],
+    suppressErrors: boolean,
   ): Promise<readonly Extraction[]> {
     const step = typeof target === "string" ? this.#named.get(target) : target;
     if (!step || !this.#steps.has(step)) {
@@ -71,7 +83,7 @@ export class ExtractKit implements PluginContext {
     const results = await step.execute({
       document: this.document,
       url: this.url,
-      extract: (dependency) => this.#execute(dependency, path),
+      extract: (dependency) => this.#extract(dependency, path, suppressErrors),
     });
     const source = step.name;
     if (source === undefined) return results;

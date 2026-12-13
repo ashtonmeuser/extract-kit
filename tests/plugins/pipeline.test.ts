@@ -175,3 +175,27 @@ test("first propagates a step failure and a pipeline requires a plan", async () 
   // @ts-expect-error A pipeline requires a source at construction.
   expect(() => pipeline({})).toThrow("Pipeline requires an executable source");
 });
+
+test("suppression lets nested first fall through and all keep successful siblings", async () => {
+  const failed: Plugin = {
+    execute() {
+      throw new Error("failed parser");
+    },
+  };
+  const hit: Plugin = {
+    name: "hit",
+    execute: () => [{ kind: "text", content: "kept" }],
+  };
+  const transform = pipeline.map(hit, () => {
+    throw new Error("failed transform");
+  });
+  const plan = pipeline({
+    source: pipeline.all(hit, transform, pipeline.first(failed, hit)),
+  });
+  const kit = createKit([plan]);
+  await expect(kit.extract(plan, true)).resolves.toEqual([
+    { kind: "text", source: "hit", content: "kept" },
+    { kind: "text", source: "hit", content: "kept" },
+  ]);
+  await expect(kit.extract(plan)).rejects.toThrow("failed transform");
+});
