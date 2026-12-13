@@ -117,6 +117,15 @@ Each result can also carry a `source`. A named plugin fills in its configured na
 
 Import the `Extraction` type from `@ashtonmeuser/extract-kit` for the full union.
 
+Use the async `serializeExtraction(result)` helper from `@ashtonmeuser/extract-kit` to pass results across a JSON boundary. `SerializedExtraction` preserves the fields of each extraction kind and replaces `content` with a string. Text and JSON strings pass through. URLs become their `href`, blobs become base64 without a data URL prefix, and `data` values use `JSON.stringify`. Blobs with a declared type carry it as `mimetype`. Use JSON-compatible values for additional fields if you plan to encode the whole result as JSON. The helper rejects if the data cannot produce JSON text or a blob cannot be read.
+
+```ts
+import { serializeExtraction } from "@ashtonmeuser/extract-kit";
+
+const results = await kit.extract("page");
+const serialized = await Promise.all(results.map(serializeExtraction));
+```
+
 ## Write a Plugin
 
 A plugin factory returns a plain `Plugin` object. Annotate it with `PluginFactory` to type its options and execution context and check the results. Extend `PluginOptions` to add configuration alongside the optional `name`.

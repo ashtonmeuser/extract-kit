@@ -8,6 +8,10 @@ export type {
   PluginFactory,
 } from "./plugin.ts";
 export type * from "./extraction.ts";
+export {
+  serializeExtraction,
+  type SerializedExtraction,
+} from "./serialize-extraction.ts";
 
 export class ExtractKit implements PluginContext {
   readonly document: Document;
