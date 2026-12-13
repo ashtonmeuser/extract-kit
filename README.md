@@ -30,21 +30,27 @@ const results = await kit.extract(article);
 
 Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin factory accepts an optional `name` string to override its default plugin name. For example, register `markdown({ name: "article", source: readability() })` in `plugins` to call `kit.extract("article")`.
 
-| Factory | Options | Extraction results |
+| Factory | Options | Description |
 | --- | --- | --- |
-| `jsonLd` | | One `data` result containing the parsed value of each valid JSON-LD script block |
-| `microdata` | | A `data` result for each top-level Microdata item |
-| `microformats` | | Microformats entries and link relations in a `data` result |
-| `openGraph` | | A text description, metadata as a `data` result, and an image URL, depending on the tags present |
-| `rawHtml` | | The full document HTML |
-| `sanitizedHtml` | | Sanitized page HTML |
-| `semanticHtml` | | Sanitized HTML from a single article or main region |
-| `readability` | | Article HTML extracted by Mozilla Readability and a `data` result with the title when available |
-| `extractus` | | Article HTML, metadata as a `data` result, and an image URL when available |
-| `defuddle` | `keepLowScoring?: boolean` | Article HTML and a `data` result with the title when available. Set `keepLowScoring` to `true` to retain low-scoring nodes. |
-| `markdown` | `source: Plugin` | A `markdown` result for each `html` result from the source that produces nonempty Markdown |
-| `json` | `source: Plugin` | A `json` result for each `data` result from the source |
-| `pipeline` | `source: Plugin` | Creates a named pipeline from a named or anonymous plugin and returns its results |
+| `jsonLd` | | One `data` result containing the parsed value of each valid JSON-LD script block. |
+| `microdata` | | A `data` result for each top-level Microdata item. |
+| `microformats` | | Microformats entries and link relations in a `data` result from [microformats-parser](https://github.com/microformats/microformats-parser). |
+| `rdfa` | | One `data` result containing an array of `{ subject, predicate, object }` triples parsed with [RDFa Streaming Parser](https://github.com/rubensworks/rdfa-streaming-parser.js). Each term has `termType` and `value`. Literals also include `datatype` (an IRI), `language`, and `direction`. |
+| `openGraph` | | A text description, metadata as a `data` result, and an image URL, depending on the tags present. |
+| `metadata` | | One `data` object with the available string fields `title`, `description`, `canonicalUrl`, and `imageUrl`. Title, description, and image fall back independently from Open Graph to Twitter Cards to HTML. Canonical links take precedence over `og:url`. Relative URLs resolve against the document’s base URL. |
+| `media` | `fetchCaptions?: boolean` | HTTP(S) `video-url` and `audio-url` results from HTML media elements, plus one `data` result per caption or subtitle track with `url`, `kind`, `default`, and optional `language` and `label`. With `fetchCaptions: true`, accessible WebVTT tracks include the raw file in `text`. Caption requests omit credentials and follow browser cross-origin rules. |
+| `oEmbed` | | One `data` result with the first valid [oEmbed](https://oembed.com/) response from JSON or XML discovery links in the document head. Requests omit credentials and follow browser cross-origin rules. Treat any embed HTML as untrusted provider content. |
+| `rawHtml` | | The full document HTML. |
+| `sanitizedHtml` | | Page HTML cleaned with [sanitize-html]. |
+| `semanticHtml` | | HTML from a single article or main region, cleaned with [sanitize-html]. |
+| `readability` | | Article HTML extracted with [Mozilla Readability](https://github.com/mozilla/readability) and cleaned with [sanitize-html], plus a `data` result with the title when available. |
+| `extractus` | | Article HTML extracted with [Extractus Article Extractor](https://github.com/extractus/article-extractor) and cleaned with [sanitize-html], plus metadata as a `data` result and an image URL when available. |
+| `defuddle` | `keepLowScoring?: boolean` | Article HTML extracted with [Defuddle](https://github.com/kepano/defuddle) and cleaned with [sanitize-html], plus a `data` result with the title when available. Set `keepLowScoring` to `true` to retain low-scoring nodes. |
+| `markdown` | `source: Plugin` | A `markdown` result for each source `html` result that [Turndown](https://github.com/mixmark-io/turndown) converts to nonempty Markdown. |
+| `json` | `source: Plugin` | A `json` result for each `data` result from the source. |
+| `pipeline` | `source: Plugin` | Creates a named pipeline from a named or anonymous plugin and returns its results. |
+
+[sanitize-html]: https://github.com/apostrophecms/apostrophe/tree/main/packages/sanitize-html
 
 ## Pipelines
 

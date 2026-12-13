@@ -12,3 +12,7 @@ export { semanticHtml } from "./semantic-html.ts";
 export { microformats } from "./microformats.ts";
 export { sanitizedHtml } from "./sanitize-html.ts";
 export { defuddle } from "./defuddle.ts";
+export { metadata } from "./metadata.ts";
+export { media } from "./media.ts";
+export { oEmbed } from "./oembed.ts";
+export { rdfa } from "./rdfa.ts";

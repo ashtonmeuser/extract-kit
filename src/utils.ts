@@ -34,13 +34,34 @@ function compactHtml(content: string) {
 }
 
 export function sanitizeUrl(
-  url: string | undefined,
-  base?: string | URL | undefined,
+  value: string | null | undefined,
+  base?: string | URL,
 ): URL | undefined {
-  if (!url?.trim()) return;
+  if (!value?.trim()) return;
   try {
-    return new URL(url, base);
+    return new URL(value, base);
   } catch {
     return;
   }
+}
+
+export function webUrl(
+  value: string | null | undefined,
+  base?: string | URL,
+): URL | undefined {
+  const url = sanitizeUrl(value, base);
+  if (
+    url &&
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    !url.username &&
+    !url.password
+  )
+    return url;
+}
+
+export function pageBaseUrl(document: Document, url: string): string {
+  return (
+    webUrl(document.querySelector("base[href]")?.getAttribute("href"), url)
+      ?.href ?? url
+  );
 }
