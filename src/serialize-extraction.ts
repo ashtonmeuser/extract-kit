@@ -1,11 +1,11 @@
 import type { Extraction } from "./extraction.ts";
 
-export type SerializedExtraction<T extends Extraction = Extraction> =
-  T extends Extraction
-    ? Omit<T, "content"> & {
-        readonly content: string;
-      } & (T["content"] extends Blob ? { readonly mimetype?: string } : unknown)
-    : never;
+export type SerializedExtraction<T extends Extraction = Extraction> = T &
+  Extraction extends infer Member
+  ? Member extends Extraction
+    ? Omit<Member, "content"> & { readonly content: string }
+    : never
+  : never;
 
 export function serializeExtraction<T extends Extraction>(
   extraction: T,
@@ -26,10 +26,10 @@ export async function serializeExtraction(
     case "audio-data":
     case "video-data": {
       // Blob type is lost when its bytes become a base64 string.
-      const mimetype = content.type;
+      const mimetype = extraction.mimetype ?? content.type;
       return {
-        ...(mimetype && { mimetype }),
         ...extraction,
+        ...(mimetype && { mimetype }),
         content: await encodeBase64(content),
       };
     }

@@ -2,7 +2,7 @@ import {
   serializeExtraction,
   type SerializedExtraction,
 } from "@ashtonmeuser/extract-kit";
-import { expect, expectTypeOf, test } from "vitest";
+import { expect, expectTypeOf, onTestFinished, test, vi } from "vitest";
 
 test("preserves text, pre-encoded JSON, and provenance", async () => {
   const text = { kind: "markdown", content: "# Recipe", source: "" } as const;
@@ -66,15 +66,58 @@ test("serializes blob bytes as base64 and carries the blob MIME type", async () 
   const content = new Blob([new Uint8Array([0, 128, 255])], {
     type: "audio/ogg",
   });
-  await expect(
-    serializeExtraction({ kind: "audio-data", content, source: "recorder" }),
-  ).resolves.toEqual({
+  const result = await serializeExtraction({
+    kind: "audio-data",
+    content,
+    source: "recorder",
+  });
+  expect(result).toEqual({
     kind: "audio-data",
     content: "AID/",
     source: "recorder",
     mimetype: "audio/ogg",
   });
+  expectTypeOf(result.mimetype).toEqualTypeOf<string | undefined>();
+  const explicit = await serializeExtraction({
+    kind: "audio-data",
+    content,
+    mimetype: "application/ogg",
+  } as const);
+  expect(explicit.mimetype).toBe("application/ogg");
+  expectTypeOf(explicit.mimetype).toEqualTypeOf<"application/ogg">();
   await expect(
     serializeExtraction({ kind: "image-data", content: new Blob() }),
   ).resolves.toEqual({ kind: "image-data", content: "" });
+});
+
+test("rejects a completed blob read without a string result", async () => {
+  const result = vi
+    .spyOn(FileReader.prototype, "result", "get")
+    .mockReturnValue(new ArrayBuffer(0));
+  onTestFinished(() => result.mockRestore());
+
+  await expect(
+    serializeExtraction({ kind: "image-data", content: new Blob() }),
+  ).rejects.toThrow(new TypeError("Could not encode extraction Blob"));
+});
+
+test("rejects an aborted blob read with AbortError", async () => {
+  const readAsDataURL = FileReader.prototype.readAsDataURL;
+  const read = vi
+    .spyOn(FileReader.prototype, "readAsDataURL")
+    .mockImplementation(function (this: FileReader, blob) {
+      readAsDataURL.call(this, blob);
+      this.abort();
+    });
+  onTestFinished(() => read.mockRestore());
+
+  const result = serializeExtraction({
+    kind: "image-data",
+    content: new Blob(),
+  });
+  await expect(result).rejects.toBeInstanceOf(DOMException);
+  await expect(result).rejects.toMatchObject({
+    name: "AbortError",
+    message: "Blob read aborted",
+  });
 });

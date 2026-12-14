@@ -111,13 +111,13 @@ Check each result’s `kind` to determine how to use its `content`.
 | `text`, `html`, `markdown`, `json` | A string in the indicated format |
 | `data` | A JavaScript value. `DataExtraction<T>` lets a plugin describe the shape of `content`, which defaults to `unknown`. |
 | `image-url`, `audio-url`, `video-url` | A browser `URL` object. Read `content.href` for its string form. The result may also include a `mimetype` field. |
-| `image-data`, `audio-data`, `video-data` | A browser `Blob` |
+| `image-data`, `audio-data`, `video-data` | A browser `Blob`. The result may also include a `mimetype` field. |
 
 Each result can also carry a `source`. A named plugin fills in its configured name when a result has no source. Pipelines preserve the source of each result they forward. A converter such as Markdown creates a new result with its own name. Results can remain unattributed when every plugin involved is anonymous.
 
 Import the `Extraction` type from `@ashtonmeuser/extract-kit` for the full union.
 
-Use the async `serializeExtraction(result)` helper from `@ashtonmeuser/extract-kit` to pass results across a JSON boundary. `SerializedExtraction` preserves the fields of each extraction kind and replaces `content` with a string. Text and JSON strings pass through. URLs become their `href`, blobs become base64 without a data URL prefix, and `data` values use `JSON.stringify`. Blobs with a declared type carry it as `mimetype`. Use JSON-compatible values for additional fields if you plan to encode the whole result as JSON. The helper rejects if the data cannot produce JSON text or a blob cannot be read.
+Use the async `serializeExtraction(result)` helper from `@ashtonmeuser/extract-kit` to pass results across a JSON boundary. `SerializedExtraction` preserves the fields of each extraction kind and replaces `content` with a string. Text and JSON strings pass through. URLs become their `href`, blobs become base64 without a data URL prefix, and `data` values use `JSON.stringify`. Blob results use `Blob.type` as a fallback for `mimetype`. Use JSON-compatible values for additional fields if you plan to encode the whole result as JSON. The helper rejects if the data cannot produce JSON text or a blob cannot be read.
 
 ```ts
 import { serializeExtraction } from "@ashtonmeuser/extract-kit";

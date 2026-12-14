@@ -20,25 +20,26 @@ export type DataExtraction<T = unknown> = BaseExtraction<"data", T>;
 
 export type JsonExtraction = BaseExtraction<"json", string>;
 
-// Media Data
+// Media
 
-export type ImageExtraction = BaseExtraction<"image-data", Blob>;
-
-export type AudioExtraction = BaseExtraction<"audio-data", Blob>;
-
-export type VideoExtraction = BaseExtraction<"video-data", Blob>;
-
-// Media URLs
-
-interface MediaUrlExtraction<K extends string> extends BaseExtraction<K, URL> {
+interface MediaExtraction<
+  K extends string,
+  T extends Blob | URL,
+> extends BaseExtraction<K, T> {
   readonly mimetype?: string;
 }
 
-export type ImageUrlExtraction = MediaUrlExtraction<"image-url">;
+export type ImageExtraction = MediaExtraction<"image-data", Blob>;
 
-export type AudioUrlExtraction = MediaUrlExtraction<"audio-url">;
+export type AudioExtraction = MediaExtraction<"audio-data", Blob>;
 
-export type VideoUrlExtraction = MediaUrlExtraction<"video-url">;
+export type VideoExtraction = MediaExtraction<"video-data", Blob>;
+
+export type ImageUrlExtraction = MediaExtraction<"image-url", URL>;
+
+export type AudioUrlExtraction = MediaExtraction<"audio-url", URL>;
+
+export type VideoUrlExtraction = MediaExtraction<"video-url", URL>;
 
 // Union Type
 
