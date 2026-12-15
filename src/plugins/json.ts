@@ -1,14 +1,10 @@
 import type { JsonExtraction } from "../extraction.ts";
-import {
-  isPlugin,
-  type Plugin,
-  type PluginFactory,
-  type PluginOptions,
-} from "../plugin.ts";
+import { isPlugin, type Plugin, type PluginFactory } from "../plugin.ts";
 
-type JsonOptions = PluginOptions & { source: Plugin };
-
-export const json: PluginFactory<JsonOptions> = ({ name = "json", source }) => {
+export const json: PluginFactory<{ source: Plugin }> = ({
+  name = "json",
+  source,
+}) => {
   if (!isPlugin(source))
     throw new TypeError("JSON requires a data source plugin");
   return {

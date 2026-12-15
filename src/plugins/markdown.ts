@@ -1,14 +1,7 @@
 import type { MarkdownExtraction } from "../extraction.ts";
-import {
-  isPlugin,
-  type Plugin,
-  type PluginFactory,
-  type PluginOptions,
-} from "../plugin.ts";
+import { isPlugin, type Plugin, type PluginFactory } from "../plugin.ts";
 
-type MarkdownOptions = PluginOptions & { source: Plugin };
-
-export const markdown: PluginFactory<MarkdownOptions> = ({
+export const markdown: PluginFactory<{ source: Plugin }> = ({
   name = "markdown",
   source,
 }) => {

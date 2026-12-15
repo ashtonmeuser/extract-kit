@@ -1,9 +1,7 @@
 import type { Extraction } from "../extraction.ts";
-import type { PluginFactory, PluginOptions } from "../plugin.ts";
+import type { PluginFactory } from "../plugin.ts";
 
-type DefuddleOptions = PluginOptions & { keepLowScoring?: boolean };
-
-export const defuddle: PluginFactory<DefuddleOptions> = ({
+export const defuddle: PluginFactory<{ keepLowScoring?: boolean }> = ({
   name = "defuddle",
   keepLowScoring = false,
 } = {}) => ({

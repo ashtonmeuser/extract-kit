@@ -131,12 +131,12 @@ const serialized = await Promise.all(results.map(serializeExtraction));
 
 ## Write a Plugin
 
-A plugin factory returns a plain `Plugin` object. Annotate it with `PluginFactory` to type its options and execution context and check the results. Extend `PluginOptions` to add configuration alongside the optional `name`.
+A plugin factory returns a plain `Plugin` object. Annotate it with `PluginFactory` to type its options and execution context and check the results. Pass only the plugin’s own options as the type argument. `PluginFactory` adds the shared options from `PluginOptions`, including the optional `name`. If you declare `name` yourself, its type must be compatible with `string`.
 
 ```ts
-import type { PluginFactory, PluginOptions } from "@ashtonmeuser/extract-kit";
+import type { PluginFactory } from "@ashtonmeuser/extract-kit";
 
-interface HeadingOptions extends PluginOptions {
+interface HeadingOptions {
   selector?: string;
 }
 

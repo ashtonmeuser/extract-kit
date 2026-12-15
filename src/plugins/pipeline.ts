@@ -1,5 +1,5 @@
 import type { Extraction } from "../extraction.ts";
-import { isPlugin, type Plugin, type PluginOptions } from "../plugin.ts";
+import { isPlugin, type Plugin, type PluginFactory } from "../plugin.ts";
 
 type GroupBuilder = (...steps: [Plugin, ...Plugin[]]) => Plugin;
 
@@ -73,12 +73,10 @@ function reduce(
   return transform(step, (batch) => batch.reduce(f, [...initial]));
 }
 
-type PipelineOptions = PluginOptions & { source: Plugin };
-
-export function pipeline({
+const createPipeline: PluginFactory<{ source: Plugin }> = ({
   name = "pipeline",
   source,
-}: PipelineOptions): Plugin {
+}) => {
   if (!isPlugin(source))
     throw new TypeError("Pipeline requires an executable source");
   return {
@@ -86,12 +84,14 @@ export function pipeline({
     dependencies: [source],
     execute: (context) => context.extract(source),
   };
-}
+};
 
-pipeline.all = group("all");
-pipeline.first = group("first");
-pipeline.while = group("while");
-pipeline.if = conditional;
-pipeline.filter = filter;
-pipeline.map = map;
-pipeline.reduce = reduce;
+export const pipeline = Object.assign(createPipeline, {
+  all: group("all"),
+  first: group("first"),
+  while: group("while"),
+  if: conditional,
+  filter,
+  map,
+  reduce,
+});

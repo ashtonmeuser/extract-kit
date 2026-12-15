@@ -54,7 +54,7 @@ test("factories and anonymous groups implement the same plugin interface", () =>
 });
 
 test("factory options can be omitted only when every option is optional", () => {
-  const headings: PluginFactory<PluginOptions & { selector?: string }> = ({
+  const headings: PluginFactory<{ selector?: string }> = ({
     name,
     selector = "h2",
   } = {}) => ({
@@ -68,17 +68,37 @@ test("factory options can be omitted only when every option is optional", () => 
   });
   expectTypeOf(headings()).toEqualTypeOf<Plugin>();
   headings({ name: "titles", selector: "h1" });
+  headings({ name: "subtitles" });
+  // @ts-expect-error Shared options are validated even when not declared by the plugin.
+  headings({ name: 42 });
   expectTypeOf(rawHtml()).toEqualTypeOf<Plugin>();
-  expectTypeOf(pipeline).toExtend<
-    PluginFactory<PluginOptions & { source: Plugin }>
-  >();
-  expectTypeOf(json).toExtend<
-    PluginFactory<PluginOptions & { source: Plugin }>
-  >();
+  expectTypeOf(pipeline).toExtend<PluginFactory<{ source: Plugin }>>();
+  expectTypeOf(json).toExtend<PluginFactory<{ source: Plugin }>>();
   // @ts-expect-error The required source makes the entire options argument required.
   markdown();
   // @ts-expect-error The required source makes the entire options argument required.
   json();
   // @ts-expect-error The required source makes the entire options argument required.
   pipeline();
+});
+
+test("factory options preserve compatible shared fields and reject conflicts", () => {
+  type Legacy = PluginOptions & { source: Plugin };
+  expectTypeOf<PluginFactory<Legacy>>().toEqualTypeOf<
+    PluginFactory<{ source: Plugin }>
+  >();
+  type Named = PluginFactory<{ name: "heading" }>;
+  expectTypeOf<Parameters<Named>[0]["name"]>().toEqualTypeOf<"heading">();
+  // @ts-expect-error A required name keeps the options argument required.
+  const missing: Parameters<Named> = [];
+  // @ts-expect-error A shared name must be a string.
+  type Numeric = PluginFactory<{ name: number }>;
+  // @ts-expect-error An optional name must also be compatible.
+  type OptionalNumeric = PluginFactory<{ name?: number }>;
+  // @ts-expect-error Incompatible name types must not be silently narrowed.
+  type Mixed = PluginFactory<{ name: string | number }>;
+  // @ts-expect-error Every union member must respect the shared options.
+  type InvalidUnion = PluginFactory<{ name: number } | { source: Plugin }>;
+  type ValidUnion = PluginFactory<{ name: "heading" } | { source: Plugin }>;
+  expectTypeOf<ValidUnion>().toBeFunction();
 });

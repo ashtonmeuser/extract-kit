@@ -1,8 +1,6 @@
 import type { Extraction } from "../extraction.ts";
-import type { PluginFactory, PluginOptions } from "../plugin.ts";
+import type { PluginFactory } from "../plugin.ts";
 import { pageBaseUrl, webUrl } from "../utils.ts";
-
-type MediaOptions = PluginOptions & { fetchCaptions?: boolean };
 
 async function readWebVtt(url: string): Promise<string | undefined> {
   try {
@@ -15,7 +13,7 @@ async function readWebVtt(url: string): Promise<string | undefined> {
   }
 }
 
-export const media: PluginFactory<MediaOptions> = ({
+export const media: PluginFactory<{ fetchCaptions?: boolean }> = ({
   name = "media",
   fetchCaptions = false,
 } = {}) => ({
