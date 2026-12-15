@@ -15,6 +15,9 @@ import { expectTypeOf, test } from "vitest";
 test("factories and anonymous groups implement the same plugin interface", () => {
   const raw = rawHtml({ name: "html" });
   const group = pipeline.all(pipeline.first(raw), raw);
+  expectTypeOf(pipeline.while(group, raw)).toEqualTypeOf<Plugin>();
+  // @ts-expect-error A group requires at least one plugin.
+  pipeline.while();
   const article = pipeline({ source: group, name: "article" });
   const filtered = pipeline.filter(raw, (result) => result.kind === "html");
   const mapped = pipeline.map(filtered, (result) => result);

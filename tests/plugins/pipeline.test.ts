@@ -32,6 +32,43 @@ test("nested groups run in order and first returns the entire first nonempty bat
   expect(calls).toEqual(["empty", "empty", "hit", "hit"]);
 });
 
+test("while skips later steps when the first or a subsequent batch is empty", async () => {
+  const empty: Plugin = { execute: () => [] };
+  const skipped: Plugin = {
+    execute() {
+      throw new Error("Step ran after an empty batch");
+    },
+  };
+  const hit: Plugin = {
+    name: "hit",
+    execute: () => [
+      { kind: "text", content: "one" },
+      { kind: "text", content: "two" },
+    ],
+  };
+  const start = pipeline.while(empty, skipped);
+  const middle = pipeline.while(hit, empty, skipped);
+  const complete = pipeline.while(pipeline.first(empty, hit), hit);
+  const kit = createKit([start, middle, complete]);
+  const batch = await kit.extract(hit);
+  expect(await kit.extract(start)).toEqual([]);
+  expect(await kit.extract(middle)).toEqual(batch);
+  expect(await kit.extract(complete)).toEqual([...batch, ...batch]);
+});
+
+test("while propagates errors unless suppressed, then stops with earlier results", async () => {
+  const hit = rawHtml();
+  const failed: Plugin = {
+    execute() {
+      throw new Error("failed parser");
+    },
+  };
+  const plan = pipeline.while(hit, failed, hit);
+  const kit = createKit([plan], "<p>Hello</p>");
+  await expect(kit.extract(plan)).rejects.toThrow("failed parser");
+  expect(await kit.extract(plan, true)).toEqual(await kit.extract(hit));
+});
+
 test("a private pipeline can call another pipeline with the same name and reuse its source", async () => {
   const raw = rawHtml();
   const inner = pipeline({ source: pipeline.first(raw) });

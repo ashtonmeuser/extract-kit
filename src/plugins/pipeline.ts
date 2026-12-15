@@ -3,31 +3,21 @@ import { isPlugin, type Plugin, type PluginOptions } from "../plugin.ts";
 
 type GroupBuilder = (...steps: [Plugin, ...Plugin[]]) => Plugin;
 
-const first: GroupBuilder = (...steps) => {
-  return {
-    dependencies: Object.freeze(steps),
-    async execute(context) {
-      for (const step of steps) {
-        const batch = await context.extract(step);
-        if (batch.length) return batch;
-      }
-      return [];
-    },
-  };
-};
-
-const all: GroupBuilder = (...steps) => {
-  return {
+function group(mode: "first" | "all" | "while"): GroupBuilder {
+  return (...steps) => ({
     dependencies: Object.freeze(steps),
     async execute(context) {
       const results: Extraction[] = [];
       for (const step of steps) {
-        for (const result of await context.extract(step)) results.push(result);
+        const batch = await context.extract(step);
+        if (mode === "first" && batch.length) return batch;
+        if (mode === "while" && !batch.length) break;
+        for (const result of batch) results.push(result);
       }
       return results;
     },
-  };
-};
+  });
+}
 
 type Batch = readonly Extraction[];
 type ResultCallback<T> = (result: Extraction, index: number, batch: Batch) => T;
@@ -80,8 +70,9 @@ export function pipeline({
   };
 }
 
-pipeline.all = all;
-pipeline.first = first;
+pipeline.all = group("all");
+pipeline.first = group("first");
+pipeline.while = group("while");
 pipeline.filter = filter;
 pipeline.map = map;
 pipeline.reduce = reduce;
