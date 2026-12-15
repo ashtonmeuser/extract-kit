@@ -108,13 +108,11 @@ The setting applies to this call and all its nested `context.extract()` calls. I
 
 Check each result’s `kind` to determine how to use its `content`.
 
-| `kind` | `content` |
+| `kind` | Description |
 | --- | --- |
-| `text`, `html`, `markdown`, `json` | A string in the indicated format |
-| `data` | A JavaScript value. `DataExtraction<T>` lets a plugin describe the shape of `content`, which defaults to `unknown`. |
-| `media` | A browser `URL` or `Blob` |
-
-Media results include a `mediaKind` field of `image`, `audio`, or `video`.
+| `text`, `html`, `markdown`, `json` | `content` is a string in the indicated format. |
+| `data` | `content` is a JavaScript value. `DataExtraction<T>` lets a plugin describe the shape of `content`, which defaults to `unknown`. |
+| `media` | `content` is a browser `URL` or `Blob`. Media results also include a `mediaKind` field of `image`, `audio`, or `video`. |
 
 Each result can also carry a `source`. A named plugin fills in its configured name when a result has no source. Pipelines preserve the source of each result they forward. A converter such as Markdown creates a new result with its own name. Results can remain unattributed when every plugin involved is anonymous.
 
