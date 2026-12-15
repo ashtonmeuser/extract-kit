@@ -82,6 +82,30 @@ test("factory options can be omitted only when every option is optional", () => 
   pipeline();
 });
 
+test("factory options add the shared name and preserve required fields", () => {
+  expectTypeOf<PluginFactory>().toBeCallableWith();
+  expectTypeOf<PluginFactory>().toBeCallableWith({ name: "titles" });
+
+  const requiredSelector = expectTypeOf<PluginFactory<{ selector: string }>>();
+  requiredSelector.toBeCallableWith({ selector: "h1" });
+  requiredSelector.toBeCallableWith({ selector: "h1", name: "titles" });
+  // @ts-expect-error The options argument is required.
+  requiredSelector.toBeCallableWith();
+  // @ts-expect-error A name alone cannot satisfy a required selector.
+  requiredSelector.toBeCallableWith({ name: "titles" });
+
+  const optionalName = expectTypeOf<PluginFactory<{ name?: string }>>();
+  optionalName.toBeCallableWith();
+  optionalName.toBeCallableWith({ name: "titles" });
+
+  const requiredName = expectTypeOf<PluginFactory<{ name: string }>>();
+  requiredName.toBeCallableWith({ name: "titles" });
+  // @ts-expect-error A required name keeps the options argument required.
+  requiredName.toBeCallableWith();
+  // @ts-expect-error The shared optional name cannot weaken a required name.
+  requiredName.toBeCallableWith({});
+});
+
 test("factory options preserve compatible shared fields and reject conflicts", () => {
   type Legacy = PluginOptions & { source: Plugin };
   expectTypeOf<PluginFactory<Legacy>>().toEqualTypeOf<

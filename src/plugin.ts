@@ -16,15 +16,10 @@ export interface Plugin {
 
 export type PluginOptions = { name?: string };
 
-// Include keys declared on any member of a union when checking shared options.
-type OptionKeys<T> = T extends unknown ? keyof T : never;
-
-export type PluginFactory<
-  Options extends object &
-    Pick<PluginOptions, OptionKeys<Options> & keyof PluginOptions> = {},
-> = {} extends Options
-  ? (options?: Options & PluginOptions) => Plugin
-  : (options: Options & PluginOptions) => Plugin;
+export type PluginFactory<Options extends object & PluginOptions = {}> =
+  {} extends Options
+    ? (options?: Options & PluginOptions) => Plugin
+    : (options: Options & PluginOptions) => Plugin;
 
 /**
  * This guard catches JavaScript callers passing non-Plugin values and
