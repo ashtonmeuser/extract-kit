@@ -116,6 +116,30 @@ test("rejects a completed blob read without a string result", async () => {
   ).rejects.toThrow(new TypeError("Could not encode extraction Blob"));
 });
 
+test("rejects with the FileReader error when a blob read fails", async () => {
+  const error = new DOMException("Could not read blob", "NotReadableError");
+  const readerError = vi
+    .spyOn(FileReader.prototype, "error", "get")
+    .mockReturnValue(error);
+  const read = vi
+    .spyOn(FileReader.prototype, "readAsDataURL")
+    .mockImplementation(function (this: FileReader) {
+      this.dispatchEvent(new ProgressEvent("error"));
+    });
+  onTestFinished(() => {
+    read.mockRestore();
+    readerError.mockRestore();
+  });
+
+  await expect(
+    serializeExtraction({
+      kind: "media",
+      mediaKind: "image",
+      content: new Blob(),
+    }),
+  ).rejects.toBe(error);
+});
+
 test("rejects an aborted blob read with AbortError", async () => {
   const readAsDataURL = FileReader.prototype.readAsDataURL;
   const read = vi
