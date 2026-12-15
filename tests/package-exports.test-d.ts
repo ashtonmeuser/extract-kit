@@ -16,6 +16,13 @@ test("factories and anonymous groups implement the same plugin interface", () =>
   const raw = rawHtml({ name: "html" });
   const group = pipeline.all(pipeline.first(raw), raw);
   expectTypeOf(pipeline.while(group, raw)).toEqualTypeOf<Plugin>();
+  expectTypeOf(
+    pipeline.if(group, (batch) => !batch.length, raw),
+  ).toEqualTypeOf<Plugin>();
+  // @ts-expect-error The batch predicate must return a boolean.
+  pipeline.if(raw, (batch) => batch.length, group);
+  // @ts-expect-error The conditional plugin is required.
+  pipeline.if(raw, () => true);
   // @ts-expect-error A group requires at least one plugin.
   pipeline.while();
   const article = pipeline({ source: group, name: "article" });

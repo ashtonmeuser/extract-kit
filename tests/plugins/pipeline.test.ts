@@ -69,6 +69,74 @@ test("while propagates errors unless suppressed, then stops with earlier results
   expect(await kit.extract(plan, true)).toEqual(await kit.extract(hit));
 });
 
+test("if checks the complete batch once and appends the conditional plugin’s results in order", async () => {
+  const calls: string[] = [];
+  const source: Plugin = {
+    name: "source",
+    execute() {
+      calls.push("source");
+      return [
+        { kind: "text", content: "one" },
+        { kind: "text", content: "two" },
+      ];
+    },
+  };
+  const conditional: Plugin = {
+    name: "conditional",
+    execute() {
+      calls.push("conditional");
+      return [{ kind: "text", content: "three" }];
+    },
+  };
+  const plan = pipeline.if(
+    source,
+    (batch) => {
+      calls.push("predicate");
+      return batch.some((result) => result.content === "two");
+    },
+    conditional,
+  );
+  const skip = pipeline.if(source, (batch) => !batch.length, conditional);
+  const kit = createKit([plan, skip]);
+  const expected = [
+    { kind: "text", source: "source", content: "one" },
+    { kind: "text", source: "source", content: "two" },
+  ];
+  expect(await kit.extract(plan)).toEqual([
+    ...expected,
+    { kind: "text", source: "conditional", content: "three" },
+  ]);
+  expect(await kit.extract(skip)).toEqual(expected);
+  expect(calls).toEqual(["source", "predicate", "conditional", "source"]);
+});
+
+test("if supports empty batches and respects error suppression on either step", async () => {
+  const failed: Plugin = {
+    execute() {
+      throw new Error("failed parser");
+    },
+  };
+  const empty: Plugin = { execute: () => [] };
+  const raw = rawHtml();
+  const fallback = pipeline.if(empty, (batch) => !batch.length, raw);
+  const recover = pipeline.if(failed, (batch) => !batch.length, raw);
+  const append = pipeline.if(raw, () => true, failed);
+  const kit = createKit([fallback, recover, append], "<p>Hello</p>");
+  const expected = await kit.extract(raw);
+  expect(await kit.extract(fallback)).toEqual(expected);
+  for (const plan of [recover, append]) {
+    await expect(kit.extract(plan)).rejects.toThrow("failed parser");
+    expect(await kit.extract(plan, true)).toEqual(expected);
+  }
+});
+
+test("if requires executable plugins in both positions", () => {
+  // @ts-expect-error The factory needs to be called first.
+  expect(() => pipeline.if(rawHtml, () => true, rawHtml())).toThrow(TypeError);
+  // @ts-expect-error The factory needs to be called first.
+  expect(() => pipeline.if(rawHtml(), () => true, rawHtml)).toThrow(TypeError);
+});
+
 test("a private pipeline can call another pipeline with the same name and reuse its source", async () => {
   const raw = rawHtml();
   const inner = pipeline({ source: pipeline.first(raw) });

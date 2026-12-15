@@ -22,6 +22,24 @@ function group(mode: "first" | "all" | "while"): GroupBuilder {
 type Batch = readonly Extraction[];
 type ResultCallback<T> = (result: Extraction, index: number, batch: Batch) => T;
 
+function conditional(
+  source: Plugin,
+  predicate: (batch: Batch) => boolean,
+  conditional: Plugin,
+): Plugin {
+  if (!isPlugin(source) || !isPlugin(conditional))
+    throw new TypeError("Pipeline operation requires an executable step");
+
+  return {
+    dependencies: [source, conditional],
+    async execute({ extract }) {
+      const batch = await extract(source);
+      if (!predicate(batch)) return batch;
+      return [...batch, ...(await extract(conditional))];
+    },
+  };
+}
+
 function transform(step: Plugin, apply: (batch: Batch) => Batch): Plugin {
   if (!isPlugin(step))
     throw new TypeError("Pipeline operation requires an executable step");
@@ -73,6 +91,7 @@ export function pipeline({
 pipeline.all = group("all");
 pipeline.first = group("first");
 pipeline.while = group("while");
+pipeline.if = conditional;
 pipeline.filter = filter;
 pipeline.map = map;
 pipeline.reduce = reduce;

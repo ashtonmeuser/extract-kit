@@ -59,11 +59,12 @@ The `pipeline` plugin combines and transforms extraction results from other plug
 - `pipeline.first(...plugins)` tries each plugin in order and returns the entire first nonempty batch.
 - `pipeline.all(...plugins)` runs every plugin in order and combines their batches.
 - `pipeline.while(...plugins)` runs plugins in order until the first empty batch. It returns all earlier results and skips the remaining plugins.
+- `pipeline.if(source, predicate, conditional)` runs `source` once and passes its entire batch, even when empty, to `predicate`. If the predicate returns `true`, it runs `conditional` and appends its results. Otherwise, it returns the original batch.
 - `pipeline.filter(plugin, predicate)` keeps the results for which the predicate returns `true`. Put the filter inside `pipeline.first()` to let it fall through when a batch becomes empty.
 - `pipeline.map(plugin, mapper)` returns one extraction per input result. To carry over fields such as `source`, include them in the returned extraction.
 - `pipeline.reduce(plugin, reducer, initial?)` folds results into a single batch. The reducer receives the accumulator as its first argument and returns the next batch. The initial batch defaults to `[]` and is returned when the input is empty.
 
-Callbacks run synchronously in result order and receive the current result, its index, and the input batch. Errors propagate to the caller by default.
+Callbacks run synchronously. The callbacks for `filter`, `map` and `reduce` receive the current result, its index, and the input batch in result order. Errors propagate to the caller by default.
 
 ```ts
 import { ExtractKit } from "@ashtonmeuser/extract-kit";
