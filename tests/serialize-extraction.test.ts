@@ -32,62 +32,73 @@ test("serializes structured data using JSON.stringify", async () => {
     ).rejects.toThrow(TypeError);
 });
 
-test("serializes media URLs and preserves advertised MIME types", async () => {
-  const content = new URL("https://example.com/video.mp4");
-  await expect(
-    serializeExtraction({ kind: "video-url", content, mimetype: "video/mp4" }),
-  ).resolves.toEqual({
-    kind: "video-url",
-    content: content.href,
-    mimetype: "video/mp4",
-  });
+test("serializes media URLs as their URI strings", async () => {
+  for (const uri of [
+    "https://example.com/image.png",
+    "data:image/png;base64,AAEC",
+  ]) {
+    const result = await serializeExtraction({
+      kind: "media",
+      mediaKind: "image",
+      content: new URL(uri),
+    });
+    expect(result).toEqual({ kind: "media", mediaKind: "image", content: uri });
+    expectTypeOf(result.kind).toEqualTypeOf<"media">();
+    expectTypeOf(result.mediaKind).toEqualTypeOf<"image">();
+  }
 });
 
 test("preserves additional fields and their types through serialization", async () => {
   const extraction = {
-    kind: "video-url",
+    kind: "media",
+    mediaKind: "video",
     content: new URL("https://example.com/video.mp4"),
     duration: 42,
   } as const;
   const result = await serializeExtraction(extraction);
   expect(result).toEqual({
-    kind: "video-url",
+    kind: "media",
+    mediaKind: "video",
     content: extraction.content.href,
     duration: 42,
   });
   expectTypeOf(result.duration).toEqualTypeOf<42>();
   expectTypeOf(result.content).toEqualTypeOf<string>();
   expectTypeOf<
-    Extract<SerializedExtraction, { kind: "text" }>
+    Extract<SerializedExtraction, { kind: "media" }>
   >().not.toHaveProperty("mimetype");
+  expectTypeOf<
+    Extract<SerializedExtraction, { kind: "text" }>
+  >().not.toHaveProperty("mediaKind");
 });
 
-test("serializes blob bytes as base64 and carries the blob MIME type", async () => {
+test("serializes a Blob as a data URI with its MIME type", async () => {
   const content = new Blob([new Uint8Array([0, 128, 255])], {
     type: "audio/ogg",
   });
   const result = await serializeExtraction({
-    kind: "audio-data",
+    kind: "media",
+    mediaKind: "audio",
     content,
     source: "recorder",
   });
   expect(result).toEqual({
-    kind: "audio-data",
-    content: "AID/",
+    kind: "media",
+    mediaKind: "audio",
+    content: "data:audio/ogg;base64,AID/",
     source: "recorder",
-    mimetype: "audio/ogg",
   });
-  expectTypeOf(result.mimetype).toEqualTypeOf<string | undefined>();
-  const explicit = await serializeExtraction({
-    kind: "audio-data",
-    content,
-    mimetype: "application/ogg",
-  } as const);
-  expect(explicit.mimetype).toBe("application/ogg");
-  expectTypeOf(explicit.mimetype).toEqualTypeOf<"application/ogg">();
   await expect(
-    serializeExtraction({ kind: "image-data", content: new Blob() }),
-  ).resolves.toEqual({ kind: "image-data", content: "" });
+    serializeExtraction({
+      kind: "media",
+      mediaKind: "image",
+      content: new Blob(),
+    }),
+  ).resolves.toEqual({
+    kind: "media",
+    mediaKind: "image",
+    content: "data:application/octet-stream;base64,",
+  });
 });
 
 test("rejects a completed blob read without a string result", async () => {
@@ -97,7 +108,11 @@ test("rejects a completed blob read without a string result", async () => {
   onTestFinished(() => result.mockRestore());
 
   await expect(
-    serializeExtraction({ kind: "image-data", content: new Blob() }),
+    serializeExtraction({
+      kind: "media",
+      mediaKind: "image",
+      content: new Blob(),
+    }),
   ).rejects.toThrow(new TypeError("Could not encode extraction Blob"));
 });
 
@@ -112,7 +127,8 @@ test("rejects an aborted blob read with AbortError", async () => {
   onTestFinished(() => read.mockRestore());
 
   const result = serializeExtraction({
-    kind: "image-data",
+    kind: "media",
+    mediaKind: "image",
     content: new Blob(),
   });
   await expect(result).rejects.toBeInstanceOf(DOMException);

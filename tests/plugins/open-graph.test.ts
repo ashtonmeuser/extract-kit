@@ -28,7 +28,8 @@ test("Open Graph returns the caption, metadata and image as distinct results", a
       },
     },
     {
-      kind: "image-url",
+      kind: "media",
+      mediaKind: "image",
       source: "openGraph",
       content: new URL("https://example.com/observatory.jpg"),
     },
@@ -44,7 +45,8 @@ test("Open Graph can return metadata or an image without a description", async (
     content: { title: "Observatory" },
   };
   const photo = {
-    kind: "image-url",
+    kind: "media",
+    mediaKind: "image",
     source: "openGraph",
     content: new URL("https://example.com/tour.jpg"),
   };

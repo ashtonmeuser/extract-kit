@@ -7,8 +7,9 @@ const plugin = extractus();
 
 test("Extractus returns sanitized article content, title and image", async () => {
   const results = await expectSanitizedArticle(plugin);
-  expect(results.find((result) => result.kind === "image-url")).toStrictEqual({
-    kind: "image-url",
+  expect(results.find((result) => result.kind === "media")).toStrictEqual({
+    kind: "media",
+    mediaKind: "image",
     source: "extractus",
     content: new URL("https://example.com/observatory.jpg"),
   });

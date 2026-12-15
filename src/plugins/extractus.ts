@@ -22,7 +22,12 @@ export const extractus: PluginFactory = ({ name = "extractus" } = {}) => ({
       { kind: "data", content: { title, author, description } },
     ];
     const imageUrl = sanitizeUrl(image, url);
-    if (imageUrl) results.push({ kind: "image-url", content: imageUrl });
+    if (imageUrl)
+      results.push({
+        kind: "media",
+        mediaKind: "image",
+        content: imageUrl,
+      });
     return results;
   },
 });

@@ -31,7 +31,12 @@ export const openGraph: PluginFactory = ({ name = "openGraph" } = {}) => ({
         },
       });
     const imageUrl = sanitizeUrl(property("image"), url);
-    if (imageUrl) results.push({ kind: "image-url", content: imageUrl });
+    if (imageUrl)
+      results.push({
+        kind: "media",
+        mediaKind: "image",
+        content: imageUrl,
+      });
     return results;
   },
 });

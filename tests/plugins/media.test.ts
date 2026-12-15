@@ -25,10 +25,10 @@ test("media resolves and deduplicates HTML sources and discovers tracks without 
 
   expect(await kit.extract(plugin)).toEqual([
     {
-      kind: "video-url",
+      kind: "media",
+      mediaKind: "video",
       source: "media",
       content: new URL("https://example.com/assets/bread.mp4"),
-      mimetype: "video/mp4",
     },
     {
       kind: "data",
@@ -42,7 +42,8 @@ test("media resolves and deduplicates HTML sources and discovers tracks without 
       },
     },
     {
-      kind: "audio-url",
+      kind: "media",
+      mediaKind: "audio",
       source: "media",
       content: new URL("https://example.com/assets/bread.mp3"),
     },

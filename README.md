@@ -38,7 +38,7 @@ Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin f
 | `rdfa` | | One `data` result containing an array of `{ subject, predicate, object }` triples parsed with [RDFa Streaming Parser](https://github.com/rubensworks/rdfa-streaming-parser.js). Each term has `termType` and `value`. Literals also include `datatype` (an IRI), `language`, and `direction`. |
 | `openGraph` | | A text description, metadata as a `data` result, and an image URL, depending on the tags present. |
 | `metadata` | | One `data` object with the available string fields `title`, `description`, `canonicalUrl`, and `imageUrl`. Title, description, and image fall back independently from Open Graph to Twitter Cards to HTML. Canonical links take precedence over `og:url`. Relative URLs resolve against the document’s base URL. |
-| `media` | `fetchCaptions?: boolean` | HTTP(S) `video-url` and `audio-url` results from HTML media elements, plus one `data` result per caption or subtitle track with `url`, `kind`, `default`, and optional `language` and `label`. With `fetchCaptions: true`, accessible WebVTT tracks include the raw file in `text`. Caption requests omit credentials and follow browser cross-origin rules. |
+| `media` | `fetchCaptions?: boolean` | `media` results with HTTP(S) URLs from HTML audio and video elements, plus one `data` result per caption or subtitle track with `url`, `kind`, `default`, and optional `language` and `label`. With `fetchCaptions: true`, accessible WebVTT tracks include the raw file in `text`. Caption requests omit credentials and follow browser cross-origin rules. |
 | `oEmbed` | | One `data` result with the first valid [oEmbed](https://oembed.com/) response from JSON or XML discovery links in the document head. Requests omit credentials and follow browser cross-origin rules. Treat any embed HTML as untrusted provider content. |
 | `rawHtml` | | The full document HTML. |
 | `sanitizedHtml` | | Page HTML cleaned with [sanitize-html]. |
@@ -111,14 +111,15 @@ Check each result’s `kind` to determine how to use its `content`.
 | --- | --- |
 | `text`, `html`, `markdown`, `json` | A string in the indicated format |
 | `data` | A JavaScript value. `DataExtraction<T>` lets a plugin describe the shape of `content`, which defaults to `unknown`. |
-| `image-url`, `audio-url`, `video-url` | A browser `URL` object. Read `content.href` for its string form. The result may also include a `mimetype` field. |
-| `image-data`, `audio-data`, `video-data` | A browser `Blob`. The result may also include a `mimetype` field. |
+| `media` | A browser `URL` or `Blob` |
+
+Media results include a `mediaKind` field of `image`, `audio`, or `video`.
 
 Each result can also carry a `source`. A named plugin fills in its configured name when a result has no source. Pipelines preserve the source of each result they forward. A converter such as Markdown creates a new result with its own name. Results can remain unattributed when every plugin involved is anonymous.
 
 Import the `Extraction` type from `@ashtonmeuser/extract-kit` for the full union.
 
-Use the async `serializeExtraction(result)` helper from `@ashtonmeuser/extract-kit` to pass results across a JSON boundary. `SerializedExtraction` preserves the fields of each extraction kind and replaces `content` with a string. Text and JSON strings pass through. URLs become their `href`, blobs become base64 without a data URL prefix, and `data` values use `JSON.stringify`. Blob results use `Blob.type` as a fallback for `mimetype`. Use JSON-compatible values for additional fields if you plan to encode the whole result as JSON. The helper rejects if the data cannot produce JSON text or a blob cannot be read.
+Use the async `serializeExtraction(result)` helper from `@ashtonmeuser/extract-kit` to pass results across a JSON boundary. `SerializedExtraction` preserves the fields of each extraction kind, including additional fields, and replaces `content` with a string. Text and JSON strings pass through. Media URLs become their `href`, and blobs become complete `data:` URIs such as `data:audio/ogg;base64,AAEC`. The helper serializes `data` values with `JSON.stringify`. Use JSON-compatible values for additional fields if you plan to encode the whole result as JSON. The helper rejects if the data cannot produce JSON text or a blob cannot be read.
 
 ```ts
 import { serializeExtraction } from "@ashtonmeuser/extract-kit";

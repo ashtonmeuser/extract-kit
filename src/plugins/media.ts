@@ -29,25 +29,22 @@ export const media: PluginFactory<MediaOptions> = ({
     for (const element of document.querySelectorAll<HTMLMediaElement>(
       "video, audio",
     )) {
-      const kind = element.localName === "video" ? "video-url" : "audio-url";
-      const sources: { src: string | null; mimetype?: string }[] = [
+      const mediaKind = element.localName === "video" ? "video" : "audio";
+      const sources = [
         ...Array.from(
           element.querySelectorAll(":scope > source[src]"),
-          (source) => ({
-            src: source.getAttribute("src"),
-            mimetype: source.getAttribute("type")?.trim(),
-          }),
+          (source) => source.getAttribute("src"),
         ),
-        { src: element.getAttribute("src") },
-        { src: element.currentSrc },
+        element.getAttribute("src"),
+        element.currentSrc,
       ];
-      for (const { src, mimetype } of sources) {
+      for (const src of sources) {
         const content = webUrl(src, base);
         if (!content) continue;
-        const key = `${kind}:${content.href}`;
+        const key = `${mediaKind}:${content.href}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        results.push({ kind, content, ...(mimetype && { mimetype }) });
+        results.push({ kind: "media", mediaKind, content });
       }
 
       for (const track of element.querySelectorAll(":scope > track[src]")) {

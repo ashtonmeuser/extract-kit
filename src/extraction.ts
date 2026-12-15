@@ -22,24 +22,11 @@ export type JsonExtraction = BaseExtraction<"json", string>;
 
 // Media
 
-interface MediaExtraction<
-  K extends string,
-  T extends Blob | URL,
-> extends BaseExtraction<K, T> {
-  readonly mimetype?: string;
+export type MediaKind = "image" | "audio" | "video";
+
+export interface MediaExtraction extends BaseExtraction<"media", URL | Blob> {
+  readonly mediaKind: MediaKind;
 }
-
-export type ImageExtraction = MediaExtraction<"image-data", Blob>;
-
-export type AudioExtraction = MediaExtraction<"audio-data", Blob>;
-
-export type VideoExtraction = MediaExtraction<"video-data", Blob>;
-
-export type ImageUrlExtraction = MediaExtraction<"image-url", URL>;
-
-export type AudioUrlExtraction = MediaExtraction<"audio-url", URL>;
-
-export type VideoUrlExtraction = MediaExtraction<"video-url", URL>;
 
 // Union Type
 
@@ -49,9 +36,4 @@ export type Extraction =
   | DataExtraction
   | JsonExtraction
   | MarkdownExtraction
-  | ImageUrlExtraction
-  | AudioUrlExtraction
-  | VideoUrlExtraction
-  | ImageExtraction
-  | AudioExtraction
-  | VideoExtraction;
+  | MediaExtraction;

@@ -1,11 +1,11 @@
 import type { Extraction } from "./extraction.ts";
 
-export type SerializedExtraction<T extends Extraction = Extraction> = T &
-  Extraction extends infer Member
-  ? Member extends Extraction
-    ? Omit<Member, "content"> & { readonly content: string }
-    : never
-  : never;
+export type SerializedExtraction<T extends Extraction = Extraction> =
+  T extends Extraction
+    ? Omit<T & Pick<Extraction, "source">, "content"> & {
+        readonly content: string;
+      }
+    : never;
 
 export function serializeExtraction<T extends Extraction>(
   extraction: T,
@@ -17,22 +17,9 @@ export async function serializeExtraction(
   let text: string;
 
   switch (kind) {
-    case "image-url":
-    case "audio-url":
-    case "video-url":
-      text = content.href;
+    case "media":
+      text = "href" in content ? content.href : await readDataUrl(content);
       break;
-    case "image-data":
-    case "audio-data":
-    case "video-data": {
-      // Blob type is lost when its bytes become a base64 string.
-      const mimetype = extraction.mimetype ?? content.type;
-      return {
-        ...extraction,
-        ...(mimetype && { mimetype }),
-        content: await encodeBase64(content),
-      };
-    }
     case "data": {
       const json = JSON.stringify(content);
       if (json === undefined)
@@ -47,7 +34,7 @@ export async function serializeExtraction(
   return { ...extraction, content: text };
 }
 
-function encodeBase64(blob: Blob): Promise<string> {
+function readDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -56,7 +43,7 @@ function encodeBase64(blob: Blob): Promise<string> {
         reject(new TypeError("Could not encode extraction Blob"));
         return;
       }
-      resolve(dataUrl.slice(dataUrl.lastIndexOf(",") + 1));
+      resolve(dataUrl);
     };
     reader.onerror = () => reject(reader.error);
     reader.onabort = () =>
