@@ -1,15 +1,15 @@
 import type { Extraction } from "../extraction.ts";
 import { isPlugin, type Plugin, type PluginFactory } from "../plugin.ts";
 
-type GroupBuilder = (...steps: [Plugin, ...Plugin[]]) => Plugin;
+type GroupBuilder = (...sources: [Plugin, ...Plugin[]]) => Plugin;
 
 function group(mode: "first" | "all" | "while"): GroupBuilder {
-  return (...steps) => ({
-    dependencies: Object.freeze(steps),
+  return (...sources) => ({
+    dependencies: Object.freeze(sources),
     async execute(context) {
       const results: Extraction[] = [];
-      for (const step of steps) {
-        const batch = await context.extract(step);
+      for (const source of sources) {
+        const batch = await context.extract(source);
         if (mode === "first" && batch.length) return batch;
         if (mode === "while" && !batch.length) break;
         for (const result of batch) results.push(result);
@@ -40,29 +40,29 @@ function conditional(
   };
 }
 
-function transform(step: Plugin, apply: (batch: Batch) => Batch): Plugin {
-  if (!isPlugin(step))
+function transform(source: Plugin, apply: (batch: Batch) => Batch): Plugin {
+  if (!isPlugin(source))
     throw new TypeError("Pipeline operation requires an executable step");
 
   return {
-    dependencies: [step],
+    dependencies: [source],
     async execute(context) {
-      return apply(await context.extract(step));
+      return apply(await context.extract(source));
     },
   };
 }
 
-function filter(step: Plugin, f: ResultCallback<boolean>): Plugin {
-  return transform(step, (batch) => batch.filter(f));
+function filter(source: Plugin, predicate: ResultCallback<boolean>): Plugin {
+  return transform(source, (batch) => batch.filter(predicate));
 }
 
-function map(step: Plugin, f: ResultCallback<Extraction>): Plugin {
-  return transform(step, (batch) => batch.map(f));
+function map(source: Plugin, mapper: ResultCallback<Extraction>): Plugin {
+  return transform(source, (batch) => batch.map(mapper));
 }
 
 function reduce(
-  step: Plugin,
-  f: (
+  source: Plugin,
+  reducer: (
     accumulator: Batch,
     result: Extraction,
     index: number,
@@ -70,7 +70,7 @@ function reduce(
   ) => Batch,
   initial: Batch = [],
 ): Plugin {
-  return transform(step, (batch) => batch.reduce(f, [...initial]));
+  return transform(source, (batch) => batch.reduce(reducer, [...initial]));
 }
 
 const createPipeline: PluginFactory<{ source: Plugin }> = ({

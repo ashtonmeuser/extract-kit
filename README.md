@@ -56,13 +56,13 @@ Import plugin factories from `@ashtonmeuser/extract-kit/plugins`. Every plugin f
 
 The `pipeline` plugin combines and transforms extraction results from other plugins. Each helper returns an anonymous (unnamed) plugin that you can pass to another helper or use as the `source` in `pipeline({ name, source })`.
 
-- `pipeline.first(...plugins)` tries each plugin in order and returns the entire first nonempty batch.
-- `pipeline.all(...plugins)` runs every plugin in order and combines their batches.
-- `pipeline.while(...plugins)` runs plugins in order until the first empty batch. It returns all earlier results and skips the remaining plugins.
+- `pipeline.first(...sources)` tries each source in order and returns the entire first nonempty batch.
+- `pipeline.all(...sources)` runs every source in order and combines their batches.
+- `pipeline.while(...sources)` runs sources in order until the first empty batch. It returns all earlier results and skips the remaining sources.
 - `pipeline.if(source, predicate, conditional)` runs `source` once and passes its entire batch, even when empty, to `predicate`. If the predicate returns `true`, it runs `conditional` and appends its results. Otherwise, it returns the original batch.
-- `pipeline.filter(plugin, predicate)` keeps the results for which the predicate returns `true`. Put the filter inside `pipeline.first()` to let it fall through when a batch becomes empty.
-- `pipeline.map(plugin, mapper)` returns one extraction per input result. To carry over fields such as `source`, include them in the returned extraction.
-- `pipeline.reduce(plugin, reducer, initial?)` folds results into a single batch. The reducer receives the accumulator as its first argument and returns the next batch. The initial batch defaults to `[]` and is returned when the input is empty.
+- `pipeline.filter(source, predicate)` keeps the results for which the predicate returns `true`. Put the filter inside `pipeline.first()` to let it fall through when a batch becomes empty.
+- `pipeline.map(source, mapper)` returns one extraction per input result. To carry over fields such as `source`, include them in the returned extraction.
+- `pipeline.reduce(source, reducer, initial?)` folds results into a single batch. The reducer receives the accumulator as its first argument and returns the next batch. The initial batch defaults to `[]` and is returned when the input is empty.
 
 Callbacks run synchronously. The callbacks for `filter`, `map` and `reduce` receive the current result, its index, and the input batch in result order. Errors propagate to the caller by default.
 
@@ -104,7 +104,7 @@ Pass `true` as the optional second argument (`suppressErrors`, default `false`) 
 const results = await kit.extract("page", true);
 ```
 
-The setting applies to this call and all its nested `context.extract()` calls. If a step fails, `pipeline.first()` tries the next step, `pipeline.all()` keeps the other steps’ results, and `pipeline.while()` stops and returns the results so far. Suppression also covers lookup errors and dependency cycles. Leave it off when diagnosing a pipeline. Invalid registrations still throw when constructing the kit.
+The setting applies to this call and all its nested `context.extract()` calls. If a source fails, `pipeline.first()` tries the next source, `pipeline.all()` keeps the other sources’ results, and `pipeline.while()` stops and returns the results so far. Suppression also covers lookup errors and dependency cycles. Leave it off when diagnosing a pipeline. Invalid registrations still throw when constructing the kit.
 
 Check each result’s `kind` to determine how to use its `content`.
 
